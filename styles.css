@@ -162,11 +162,11 @@ body {
 
 .cover-title {
   margin: 0;
+  writing-mode: vertical-rl;
   font-size: 5rem;
   font-weight: 600;
   line-height: 1.2;
-  letter-spacing: 0.3em;
-  text-indent: 0.3em;
+  letter-spacing: 0.4em;
 }
 
 .cover-sub {
