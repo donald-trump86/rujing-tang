@@ -2,7 +2,7 @@
 
 一个静态网页，以横向滚动的长卷形式讲述唐文治（1865 至 1954）的生平：清末万言上书、出洋考察、弃官从教、主持南洋公学与交通大学、创办无锡国学专修馆，以及晚年与「茹经堂」的由来。
 
-网页部署在 GitHub Pages，地址为 <https://wenzhi.luvch1nabest.me>。
+网页将部署到 GitHub Pages，地址为 <https://wenzhi.luvch1nabest.me>。
 
 ## 目录结构
 
