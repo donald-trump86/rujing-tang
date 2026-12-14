@@ -8,11 +8,11 @@
   --rule: rgba(20, 20, 19, 0.11);
   --rule-strong: rgba(20, 20, 19, 0.24);
   --accent: #c92b2f;
-  --accent-soft: rgba(201, 43, 47, 0.08);
+  --accent-soft: rgba(201, 43, 47, 0.075);
   --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", serif;
   --font-numeral: "Cormorant Garamond", "Noto Serif SC", Georgia, serif;
   --font-ui: "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, sans-serif;
-  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --topbar-h: 52px;
   --chronicle-h: 54px;
 }
@@ -33,7 +33,7 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-serif);
-  font-size: 16.5px;
+  font-size: 16px;
   font-weight: 400;
   line-height: 1.82;
   -webkit-font-smoothing: antialiased;
@@ -125,9 +125,9 @@ a {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.6rem;
   text-decoration: none;
-  transition: opacity 150ms var(--ease-out);
+  transition: opacity 160ms var(--ease-out);
 }
 
 .brand:hover {
@@ -135,22 +135,28 @@ a {
 }
 
 .brand-seal {
-  width: 22px;
-  height: 22px;
+  width: 23px;
+  height: 23px;
   flex-shrink: 0;
 }
 
 .brand-name {
-  font-size: 1rem;
+  font-size: 1.02rem;
   font-weight: 600;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.16em;
 }
 
-.brand-dates {
+.brand-sep {
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  color: var(--rule-strong);
+}
+
+.brand-sub {
   font-family: var(--font-ui);
   font-size: 0.75rem;
   color: var(--ink-3);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
 }
 
 .topbar-right {
@@ -186,7 +192,7 @@ a {
   font-weight: 500;
   letter-spacing: 0.08em;
   color: var(--ink);
-  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+  transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out);
 }
 
 .toc-toggle:hover {
@@ -194,7 +200,6 @@ a {
   border-color: var(--ink);
 }
 
-/* 顶部极细进度线 */
 .scroll-progress {
   position: absolute;
   left: 0;
@@ -233,13 +238,13 @@ a {
 .toc-sheet {
   position: relative;
   z-index: 1;
-  width: min(24rem, 92vw);
+  width: min(25rem, 92vw);
   height: 100%;
   display: flex;
   flex-direction: column;
   background: var(--paper);
   border-left: 1px solid var(--rule-strong);
-  padding: 1.75rem 1.75rem 1.25rem;
+  padding: 1.65rem 1.75rem 1.25rem;
   animation: slideInRight 260ms var(--ease-out);
 }
 
@@ -247,13 +252,13 @@ a {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  padding-bottom: 1.25rem;
+  padding-bottom: 1.15rem;
   border-bottom: 1px solid var(--rule);
 }
 
 .toc-head h2 {
   margin: 0.25rem 0 0;
-  font-size: 1.35rem;
+  font-size: 1.32rem;
   font-weight: 500;
   line-height: 1.35;
   letter-spacing: 0.14em;
@@ -267,26 +272,27 @@ a {
   justify-content: center;
   border: 1px solid var(--rule-strong);
   color: var(--ink);
-  transition: background-color 150ms var(--ease-out);
+  transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out);
 }
 
 .icon-close:hover {
   background: var(--paper-subtle);
+  border-color: var(--ink);
 }
 
 .toc-list {
   flex: 1 1 auto;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 1rem 0;
+  padding: 0.9rem 0;
 }
 
 .toc-group {
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.1rem;
 }
 
 .toc-group-label {
-  margin: 0 0 0.4rem;
+  margin: 0 0 0.35rem;
   font-family: var(--font-ui);
   font-size: 0.72rem;
   font-weight: 500;
@@ -300,14 +306,15 @@ a {
   align-items: baseline;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.48rem 0.5rem;
+  padding: 0.44rem 0.5rem;
   text-align: left;
   border-bottom: 1px solid transparent;
-  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 150ms var(--ease-out);
 }
 
 .toc-item:hover {
   background: var(--paper-subtle);
+  transform: translateX(2px);
 }
 
 .toc-item.is-active {
@@ -316,10 +323,9 @@ a {
 
 .toc-year {
   flex-shrink: 0;
-  font-family: var(--font-ui);
-  font-size: 0.74rem;
+  font-size: 0.84rem;
   color: var(--ink-3);
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
 }
 
 .toc-item.is-active .toc-year {
@@ -328,14 +334,14 @@ a {
 
 .toc-name {
   flex: 1 1 auto;
-  font-size: 0.94rem;
+  font-size: 0.93rem;
   line-height: 1.45;
   text-align: right;
 }
 
 .toc-hint {
   margin: 0;
-  padding-top: 0.9rem;
+  padding-top: 0.85rem;
   border-top: 1px solid var(--rule);
   font-family: var(--font-ui);
   font-size: 0.74rem;
@@ -345,24 +351,27 @@ a {
 }
 
 /* ==========================================================================
-   长卷主画布（移动端/无障碍优先：纵向优雅排版）
+   长卷主画布（移动端/无障碍优先：纵向排版）
    ========================================================================== */
 
 .scroll-stage {
   position: relative;
+  background: var(--paper);
 }
 
 .scroll-track {
   display: flex;
   flex-direction: column;
   padding-top: var(--topbar-h);
+  background: var(--paper);
 }
 
 .panel {
   position: relative;
   flex: 0 0 auto;
   width: 100%;
-  padding: 3.5rem 1.5rem;
+  padding: 3.25rem 1.5rem;
+  background: var(--paper);
   border-bottom: 1px solid var(--rule);
 }
 
@@ -374,38 +383,38 @@ a {
 .monument-kicker {
   margin: 0;
   font-family: var(--font-ui);
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 500;
   letter-spacing: 0.12em;
   color: var(--ink-3);
 }
 
 .chapter-head {
-  margin-bottom: 1.4rem;
+  margin-bottom: 1.25rem;
 }
 
 .chapter-head--compact {
-  margin-bottom: 0.85rem;
+  margin-bottom: 0.75rem;
 }
 
 .chapter-heading {
-  margin: 0.45rem 0 0;
+  margin: 0.4rem 0 0;
   display: flex;
   flex-direction: column;
-  gap: 0.18rem;
+  gap: 0.16rem;
   font-weight: 500;
 }
 
 .chapter-year {
-  font-size: clamp(2rem, 4.2vw, 3.1rem);
+  font-size: clamp(2rem, 4vw, 3rem);
   font-weight: 500;
-  line-height: 1.08;
-  letter-spacing: -0.02em;
+  line-height: 1.06;
+  letter-spacing: -0.015em;
   color: var(--ink);
 }
 
 .chapter-title {
-  font-size: clamp(1.35rem, 2.2vw, 1.7rem);
+  font-size: clamp(1.32rem, 2.1vw, 1.65rem);
   font-weight: 500;
   line-height: 1.36;
   letter-spacing: 0.12em;
@@ -417,7 +426,7 @@ a {
 }
 
 .chapter-prose p {
-  margin: 0 0 0.95rem;
+  margin: 0 0 0.88rem;
   color: var(--ink-2);
   text-align: start;
 }
@@ -427,15 +436,15 @@ a {
 }
 
 .chapter-prose--compact p {
-  font-size: 0.95rem;
-  line-height: 1.76;
-  margin-bottom: 0.7rem;
+  font-size: 0.94rem;
+  line-height: 1.74;
+  margin-bottom: 0.65rem;
 }
 
-/* 纯编辑部排版引文：无底色、无圆角、无左彩条（OpenDesign Editorial Craft） */
+/* 编辑部引文 */
 .pull-quote {
-  margin: 1.5rem 0 0;
-  padding: 1.05rem 0 0;
+  margin: 1.35rem 0 0;
+  padding: 1rem 0 0;
   border-top: 1px solid var(--rule-strong);
   position: relative;
 }
@@ -445,41 +454,47 @@ a {
   position: absolute;
   top: -1px;
   left: 0;
-  width: 2.25rem;
+  width: 2.4rem;
   height: 1.5px;
   background: var(--accent);
+  transform-origin: left center;
+  transition: width 420ms var(--ease-out);
+}
+
+.panel.is-in-view .pull-quote::before {
+  width: 3.6rem;
 }
 
 .pull-quote p {
   margin: 0;
   color: var(--ink);
-  font-size: 1.08rem;
+  font-size: 1.05rem;
   font-weight: 400;
-  line-height: 1.78;
+  line-height: 1.76;
 }
 
 .pull-quote footer {
-  margin-top: 0.6rem;
+  margin-top: 0.55rem;
   font-family: var(--font-ui);
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   color: var(--ink-3);
   letter-spacing: 0.02em;
 }
 
 .pull-quote--tight {
-  margin-top: 1rem;
-  padding-top: 0.85rem;
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
 }
 
 .pull-quote--tight p {
-  font-size: 0.98rem;
-  line-height: 1.65;
+  font-size: 0.95rem;
+  line-height: 1.62;
 }
 
 .source-refs {
-  margin: 1rem 0 0;
+  margin: 0.95rem 0 0;
   font-family: var(--font-ui);
-  font-size: 0.74rem;
+  font-size: 0.73rem;
   color: var(--ink-3);
   letter-spacing: 0.03em;
 }
@@ -487,7 +502,9 @@ a {
 .source-refs a,
 .pull-quote footer a,
 .motto-cite a,
-.monument-sign a {
+.motto-lineage a,
+.monument-sign a,
+.xjtu-panel-link a {
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-color: var(--rule-strong);
@@ -497,7 +514,9 @@ a {
 .source-refs a:hover,
 .pull-quote footer a:hover,
 .motto-cite a:hover,
-.monument-sign a:hover {
+.motto-lineage a:hover,
+.monument-sign a:hover,
+.xjtu-panel-link a:hover {
   color: var(--accent);
   text-decoration-color: var(--accent);
 }
@@ -508,14 +527,14 @@ a {
 
 .panel-cover {
   padding-top: 2.5rem;
-  padding-bottom: 3.5rem;
+  padding-bottom: 3.25rem;
 }
 
 .cover-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 2.5rem;
-  max-width: 72rem;
+  gap: 2.25rem;
+  max-width: 74rem;
   margin: 0 auto;
   align-items: center;
 }
@@ -532,7 +551,7 @@ a {
   align-items: center;
   gap: 0.85rem;
   flex-shrink: 0;
-  padding-right: 1.25rem;
+  padding-right: 1.3rem;
   border-right: 1px solid var(--rule);
 }
 
@@ -544,9 +563,9 @@ a {
 .cover-title {
   margin: 0;
   writing-mode: vertical-rl;
-  font-size: clamp(3.1rem, 8vw, 4.9rem);
+  font-size: clamp(3rem, 7.6vw, 4.7rem);
   font-weight: 500;
-  line-height: 1.32;
+  line-height: 1.3;
   letter-spacing: 0.28em;
   color: var(--ink);
 }
@@ -554,68 +573,80 @@ a {
 .cover-meta {
   display: flex;
   flex-direction: column;
-  padding-top: 0.2rem;
+  padding-top: 0.15rem;
 }
 
-.cover-person {
+.cover-subtitle {
   margin: 0.65rem 0 0;
-  font-size: clamp(1.65rem, 3vw, 2.25rem);
+  font-size: clamp(1.38rem, 2.5vw, 1.85rem);
   font-weight: 500;
-  line-height: 1.35;
-  letter-spacing: 0.22em;
+  line-height: 1.38;
+  letter-spacing: 0.16em;
+  color: var(--ink);
 }
 
 .cover-years {
   margin: 0.2rem 0 0;
-  font-size: clamp(1.2rem, 2.2vw, 1.55rem);
+  font-size: clamp(1.18rem, 2.1vw, 1.5rem);
   font-weight: 400;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   color: var(--ink-3);
 }
 
 .cover-lead {
-  margin: 1.2rem 0 0;
-  max-width: 30em;
+  margin: 1.05rem 0 0;
+  max-width: 32em;
   color: var(--ink-2);
-  font-size: 0.98rem;
-  line-height: 1.84;
+  font-size: 0.96rem;
+  line-height: 1.82;
 }
 
 .cover-acts {
-  margin-top: 1.75rem;
+  margin-top: 1.65rem;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
   border-top: 1px solid var(--rule);
-  padding-top: 1.15rem;
+  padding-top: 1.05rem;
 }
 
 .act-pill {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.15rem;
-  padding: 0.6rem 0.7rem;
+  gap: 0.14rem;
+  padding: 0.58rem 0.72rem;
   text-align: left;
   border: 1px solid transparent;
-  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+  transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), transform 180ms var(--ease-out);
 }
 
 .act-pill:hover {
   background: var(--card);
-  border-color: var(--rule);
+  border-color: var(--rule-strong);
+  transform: translateY(-2px);
+}
+
+.act-pill--xjtu {
+  background: var(--accent-soft);
+  border-color: rgba(201, 43, 47, 0.16);
+}
+
+.act-pill--xjtu:hover {
+  background: rgba(201, 43, 47, 0.11);
+  border-color: rgba(201, 43, 47, 0.42);
 }
 
 .act-pill-no {
   font-family: var(--font-ui);
-  font-size: 0.7rem;
-  letter-spacing: 0.12em;
+  font-size: 0.69rem;
+  letter-spacing: 0.1em;
   color: var(--accent);
   font-weight: 500;
 }
 
 .act-pill-name {
-  font-size: 0.98rem;
+  font-size: 0.96rem;
   font-weight: 500;
   letter-spacing: 0.08em;
 }
@@ -626,7 +657,7 @@ a {
 }
 
 .cover-cue {
-  margin-top: 1.6rem;
+  margin-top: 1.45rem;
   display: flex;
   align-items: center;
   gap: 0.9rem;
@@ -643,24 +674,29 @@ a {
   font-family: var(--font-ui);
   font-size: 0.76rem;
   color: var(--ink-3);
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
 }
 
 .cue-btn {
   margin-left: auto;
-  padding: 0.48rem 1.05rem;
+  padding: 0.48rem 1.1rem;
   border: 1px solid var(--ink);
   font-family: var(--font-ui);
   font-size: 0.78rem;
   font-weight: 500;
   letter-spacing: 0.1em;
   color: var(--ink);
-  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+  transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out), transform 180ms var(--ease-out);
 }
 
 .cue-btn:hover {
   background: var(--ink);
   color: var(--paper);
+  transform: translateY(-1px);
+}
+
+.cue-btn:active {
+  transform: translateY(0);
 }
 
 /* ==========================================================================
@@ -668,16 +704,49 @@ a {
    ========================================================================== */
 
 .panel-act {
-  background: linear-gradient(180deg, rgba(236, 234, 222, 0.35), rgba(245, 244, 237, 0));
+  background: linear-gradient(180deg, rgba(236, 234, 222, 0.48), var(--paper));
+  overflow: hidden;
+}
+
+.panel-act--xjtu {
+  background: linear-gradient(180deg, rgba(201, 43, 47, 0.045), var(--paper));
+}
+
+.act-watermark {
+  position: absolute;
+  right: 1.5rem;
+  bottom: 2.25rem;
+  font-family: var(--font-serif);
+  font-size: clamp(5.5rem, 9.5vw, 8.2rem);
+  font-weight: 600;
+  line-height: 0.85;
+  color: rgba(20, 20, 19, 0.045);
+  pointer-events: none;
+  user-select: none;
+}
+
+.panel-act--xjtu .act-watermark {
+  color: rgba(201, 43, 47, 0.065);
 }
 
 .act-inner {
-  max-width: 24rem;
+  position: relative;
+  z-index: 1;
+  max-width: 22rem;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.65rem;
+  gap: 0.58rem;
+}
+
+.act-rule {
+  display: block;
+  width: 2px;
+  height: 2.5rem;
+  background: var(--accent);
+  margin-bottom: 0.35rem;
+  transform-origin: top center;
 }
 
 .act-kicker {
@@ -686,30 +755,30 @@ a {
 
 .act-title {
   margin: 0;
-  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-size: clamp(1.95rem, 3.8vw, 2.65rem);
   font-weight: 500;
-  line-height: 1.35;
+  line-height: 1.32;
   letter-spacing: 0.22em;
 }
 
 .act-years {
   margin: 0;
-  font-size: 1.35rem;
-  letter-spacing: 0.06em;
+  font-size: 1.32rem;
+  letter-spacing: 0.05em;
   color: var(--ink-3);
 }
 
 .act-note {
-  margin: 0.5rem 0 0;
-  padding-top: 1rem;
+  margin: 0.45rem 0 0;
+  padding-top: 0.95rem;
   border-top: 1px solid var(--rule);
   color: var(--ink-2);
-  font-size: 0.95rem;
+  font-size: 0.94rem;
   line-height: 1.8;
 }
 
 /* ==========================================================================
-   插图与真实历史档案装裱
+   插图与真实历史档案装裱（修复木刻版画正片叠底，使白底完全融入宣纸底色）
    ========================================================================== */
 
 .art-woodblock,
@@ -721,21 +790,22 @@ a {
 .art-woodblock .art-frame {
   overflow: hidden;
   position: relative;
-  mix-blend-mode: multiply;
+  background: var(--paper);
 }
 
 .art-woodblock img {
   width: 100%;
   object-fit: contain;
-  transition: transform 320ms var(--ease-out);
+  mix-blend-mode: multiply;
+  transition: transform 340ms var(--ease-out);
 }
 
 .art-woodblock:hover img {
-  transform: scale(1.018);
+  transform: scale(1.022);
 }
 
 .archival-mount {
-  padding: 0.7rem;
+  padding: 0.65rem;
   background: var(--card);
   border: 1px solid var(--rule-strong);
   overflow: hidden;
@@ -745,20 +815,20 @@ a {
   width: 100%;
   object-fit: cover;
   filter: sepia(0.14) contrast(1.02);
-  transition: transform 320ms var(--ease-out), filter 240ms var(--ease-out);
+  transition: transform 340ms var(--ease-out), filter 240ms var(--ease-out);
 }
 
 .archival-figure:hover .archival-mount img {
-  transform: scale(1.018);
-  filter: sepia(0.06) contrast(1.04);
+  transform: scale(1.022);
+  filter: sepia(0.05) contrast(1.04);
 }
 
 .art-caption {
-  margin-top: 0.65rem;
+  margin-top: 0.6rem;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.4rem 0.6rem;
+  gap: 0.35rem 0.65rem;
   font-family: var(--font-ui);
   font-size: 0.74rem;
   line-height: 1.5;
@@ -777,7 +847,21 @@ a {
 
 .caption-tag--archive {
   color: var(--accent);
-  border-bottom-color: rgba(201, 43, 47, 0.35);
+  border-bottom-color: rgba(201, 43, 47, 0.38);
+}
+
+.caption-zoom {
+  margin-left: auto;
+  font-size: 0.7rem;
+  color: var(--ink-3);
+  opacity: 0.62;
+  transition: opacity 160ms var(--ease-out), color 160ms var(--ease-out);
+}
+
+.art-woodblock:hover .caption-zoom,
+.archival-figure:hover .caption-zoom {
+  opacity: 1;
+  color: var(--accent);
 }
 
 /* ==========================================================================
@@ -786,11 +870,12 @@ a {
 
 .chapter-grid,
 .monument-grid,
-.migration-grid {
+.migration-grid,
+.colophon-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 2.25rem;
-  max-width: 68rem;
+  gap: 2.1rem;
+  max-width: 72rem;
   margin: 0 auto;
   align-items: center;
 }
@@ -801,10 +886,10 @@ a {
 }
 
 .mini-timeline {
-  margin: 0.9rem 0 0;
+  margin: 0.85rem 0 0;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.7rem;
 }
 
 .mini-timeline > div {
@@ -812,19 +897,19 @@ a {
   grid-template-columns: 5.5rem 1fr;
   gap: 0.75rem;
   align-items: baseline;
-  padding-bottom: 0.65rem;
+  padding-bottom: 0.6rem;
   border-bottom: 1px solid var(--rule);
 }
 
 .mini-timeline dt {
-  font-size: 0.98rem;
+  font-size: 0.96rem;
   font-weight: 600;
   color: var(--ink);
 }
 
 .mini-timeline dd {
   margin: 0;
-  font-size: 0.88rem;
+  font-size: 0.87rem;
   line-height: 1.6;
   color: var(--ink-2);
 }
@@ -833,14 +918,14 @@ a {
 .archive-column {
   display: flex;
   flex-direction: column;
-  gap: 1.15rem;
+  gap: 1.05rem;
 }
 
 .stat-strip {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.75rem;
-  padding-top: 0.9rem;
+  padding-top: 0.85rem;
   border-top: 1px solid var(--rule);
 }
 
@@ -851,7 +936,7 @@ a {
 }
 
 .stat-num {
-  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+  font-size: clamp(1.4rem, 2.2vw, 1.9rem);
   font-weight: 600;
   line-height: 1.1;
   color: var(--ink);
@@ -865,17 +950,17 @@ a {
 }
 
 .lecture-ledger {
-  padding-top: 0.9rem;
+  padding-top: 0.85rem;
   border-top: 1px solid var(--rule);
 }
 
 .ledger-list {
-  margin: 0.6rem 0 0;
+  margin: 0.55rem 0 0;
   padding: 0;
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 0.42rem;
+  gap: 0.4rem;
   font-size: 0.85rem;
   line-height: 1.55;
   color: var(--ink-2);
@@ -891,23 +976,23 @@ a {
 .archive-note {
   margin: 0;
   font-size: 0.86rem;
-  line-height: 1.7;
+  line-height: 1.68;
   color: var(--ink-2);
   padding-top: 0.75rem;
   border-top: 1px solid var(--rule);
 }
 
 /* ==========================================================================
-   第四章：四字校训交互印鉴
+   第四章：四字校训交互印鉴 + XJTU 十六字校训脉络
    ========================================================================== */
 
 .motto-widget {
-  padding: 1.5rem;
+  padding: 1.4rem;
   background: var(--card);
   border: 1px solid var(--rule);
   display: flex;
   flex-direction: column;
-  gap: 1.1rem;
+  gap: 1rem;
 }
 
 .seal-grid {
@@ -922,17 +1007,22 @@ a {
   align-items: center;
   justify-content: center;
   font-family: var(--font-serif);
-  font-size: 1.55rem;
+  font-size: 1.52rem;
   font-weight: 600;
   color: var(--ink);
   background: var(--paper);
   border: 1px solid var(--rule-strong);
-  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), border-color 150ms var(--ease-out), transform 150ms var(--ease-out);
+  transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out), border-color 180ms var(--ease-out), transform 180ms var(--ease-out);
 }
 
 .seal-btn:hover {
   border-color: var(--accent);
   color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.seal-btn:active {
+  transform: scale(0.96);
 }
 
 .seal-btn.is-active {
@@ -943,14 +1033,20 @@ a {
 }
 
 .motto-detail {
-  padding-top: 0.9rem;
+  padding-top: 0.85rem;
   border-top: 1px solid var(--rule);
-  min-height: 7.4rem;
+  min-height: 6.4rem;
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+}
+
+.motto-detail.is-switching {
+  opacity: 0;
+  transform: translateY(4px);
 }
 
 .motto-char {
-  margin: 0 0 0.35rem;
-  font-size: 1.25rem;
+  margin: 0 0 0.3rem;
+  font-size: 1.22rem;
   font-weight: 600;
   color: var(--accent);
   letter-spacing: 0.1em;
@@ -958,32 +1054,41 @@ a {
 
 .motto-meaning {
   margin: 0;
-  font-size: 0.96rem;
-  line-height: 1.75;
+  font-size: 0.94rem;
+  line-height: 1.72;
   color: var(--ink);
 }
 
 .motto-cite {
-  margin: 0.55rem 0 0;
+  margin: 0.45rem 0 0;
   font-family: var(--font-ui);
   font-size: 0.72rem;
   color: var(--ink-3);
 }
 
-.motto-foot-note {
+.motto-lineage {
   padding-top: 0.85rem;
   border-top: 1px solid var(--rule);
-  font-size: 0.84rem;
-  line-height: 1.65;
+  font-size: 0.83rem;
+  line-height: 1.66;
   color: var(--ink-2);
 }
 
-.motto-foot-note p {
+.motto-lineage p {
   margin: 0;
 }
 
-.motto-foot-note .source-refs {
-  margin-top: 0.5rem;
+.lineage-tag {
+  margin-bottom: 0.3rem !important;
+  font-family: var(--font-ui);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+
+.motto-lineage .source-refs {
+  margin-top: 0.45rem;
 }
 
 /* ==========================================================================
@@ -994,17 +1099,17 @@ a {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 1.25rem 0;
+  padding: 1.15rem 0;
 }
 
 .monument-quote {
-  margin: 1rem 0 0;
+  margin: 0.95rem 0 0;
   padding: 0;
 }
 
 .monument-quote p {
   margin: 0;
-  font-size: clamp(1.38rem, 2.8vw, 1.92rem);
+  font-size: clamp(1.36rem, 2.7vw, 1.88rem);
   font-weight: 400;
   line-height: 1.72;
   letter-spacing: 0.04em;
@@ -1016,17 +1121,20 @@ a {
   margin-top: 0.75rem;
   color: var(--ink);
   font-weight: 500;
+  padding-left: 0.85rem;
+  border-left: 2.5px solid var(--accent);
 }
 
 .monument-sign {
-  margin-top: 1.5rem;
-  padding-top: 1rem;
+  margin-top: 1.45rem;
+  padding-top: 0.95rem;
   border-top: 1px solid var(--rule);
   display: inline-flex;
   align-items: center;
   gap: 0.65rem;
   font-family: var(--font-ui);
-  font-size: 0.76rem;
+  font-size: 0.75rem;
+  line-height: 1.5;
   color: var(--ink-3);
 }
 
@@ -1043,14 +1151,14 @@ a {
 .migration-left {
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
+  gap: 0.85rem;
 }
 
 .route-widget {
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
-  padding: 1.35rem;
+  gap: 0.8rem;
+  padding: 1.3rem;
   background: var(--card);
   border: 1px solid var(--rule);
 }
@@ -1058,7 +1166,7 @@ a {
 .route-map-wrap {
   background: var(--paper);
   border: 1px solid var(--rule);
-  padding: 0.5rem;
+  padding: 0.45rem;
 }
 
 .route-svg {
@@ -1073,14 +1181,14 @@ a {
 
 .route-node .node-halo {
   fill: transparent;
-  transition: fill 150ms var(--ease-out);
+  transition: fill 180ms var(--ease-out);
 }
 
 .route-node .node-dot {
   fill: var(--paper);
   stroke: var(--accent);
   stroke-width: 2;
-  transition: fill 150ms var(--ease-out), r 150ms var(--ease-out);
+  transition: fill 180ms var(--ease-out);
 }
 
 .route-node .node-dot--ink {
@@ -1093,7 +1201,7 @@ a {
   fill: var(--ink-2);
   letter-spacing: 0.04em;
   user-select: none;
-  transition: fill 150ms var(--ease-out);
+  transition: fill 160ms var(--ease-out);
 }
 
 .route-node:hover .node-halo,
@@ -1115,7 +1223,13 @@ a {
 }
 
 .route-card {
-  padding-top: 0.2rem;
+  padding-top: 0.15rem;
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+}
+
+.route-card.is-switching {
+  opacity: 0;
+  transform: translateY(4px);
 }
 
 .route-date {
@@ -1123,39 +1237,212 @@ a {
   font-size: 0.92rem;
   font-weight: 600;
   color: var(--accent);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
 }
 
 .route-place {
-  margin: 0.15rem 0 0.35rem;
-  font-size: 1.05rem;
+  margin: 0.12rem 0 0.32rem;
+  font-size: 1.02rem;
   font-weight: 500;
   letter-spacing: 0.08em;
 }
 
 .route-desc {
   margin: 0;
-  font-size: 0.88rem;
-  line-height: 1.68;
+  font-size: 0.87rem;
+  line-height: 1.66;
   color: var(--ink-2);
 }
 
 /* ==========================================================================
-   卷尾题跋与默认折叠典藏
+   第十二章：XJTU 渭水文治传承切换模块
    ========================================================================== */
 
-.colophon-inner {
-  max-width: 44rem;
-  margin: 0 auto;
+.xjtu-tabs {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  padding: 0.95rem 1.05rem;
+}
+
+.xjtu-tab-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.xjtu-tab {
+  padding: 0.42rem 0.4rem;
+  font-family: var(--font-ui);
+  font-size: 0.73rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+  border: 1px solid transparent;
+  text-align: center;
+  transition: color 160ms var(--ease-out), background-color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+}
+
+.xjtu-tab:hover {
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.xjtu-tab.is-active {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: rgba(201, 43, 47, 0.28);
+}
+
+.xjtu-tab-panel {
+  padding-top: 0.72rem;
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+}
+
+.xjtu-tab-panel.is-switching {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+.xjtu-panel-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+}
+
+.xjtu-panel-desc {
+  margin: 0.32rem 0 0;
+  font-size: 0.84rem;
+  line-height: 1.66;
+  color: var(--ink-2);
+}
+
+.xjtu-panel-link {
+  margin: 0.48rem 0 0;
+  font-family: var(--font-ui);
+  font-size: 0.73rem;
+  color: var(--ink-3);
+}
+
+/* ==========================================================================
+   卷尾：官方纪录片外链 + 题跋与折叠典藏
+   ========================================================================== */
+
+.doc-column {
   display: flex;
   flex-direction: column;
-  gap: 1.2rem;
+  gap: 0.9rem;
+}
+
+.doc-title {
+  margin: 0.22rem 0 0;
+  font-size: clamp(1.32rem, 2.2vw, 1.68rem);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.14em;
+}
+
+.doc-lead {
+  margin: 0.35rem 0 0;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--ink-3);
+}
+
+.doc-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--rule-strong);
+}
+
+.doc-list li {
+  border-bottom: 1px solid var(--rule);
+}
+
+.doc-card {
+  display: block;
+  padding: 0.72rem 0.75rem 0.76rem;
+  text-decoration: none;
+  border-left: 2px solid transparent;
+  transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), padding-left 180ms var(--ease-out);
+}
+
+.doc-card:hover {
+  background: var(--card);
+  border-left-color: var(--accent);
+  padding-left: 0.95rem;
+}
+
+.doc-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-family: var(--font-ui);
+  font-size: 0.7rem;
+  color: var(--ink-3);
+}
+
+.doc-badge {
+  color: var(--accent);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.doc-year {
+  font-size: 0.84rem;
+  color: var(--ink-3);
+}
+
+.doc-name {
+  margin: 0.2rem 0 0;
+  font-size: 0.98rem;
+  font-weight: 500;
+  color: var(--ink);
+  letter-spacing: 0.04em;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.doc-arrow {
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  color: var(--ink-3);
+  transition: transform 180ms var(--ease-out), color 180ms var(--ease-out);
+}
+
+.doc-card:hover .doc-arrow {
+  color: var(--accent);
+  transform: translate(2px, -2px);
+}
+
+.doc-desc {
+  margin: 0.22rem 0 0;
+  font-family: var(--font-ui);
+  font-size: 0.76rem;
+  line-height: 1.56;
+  color: var(--ink-2);
+}
+
+.colophon-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
 }
 
 .colophon-head {
   display: flex;
   align-items: center;
-  gap: 0.95rem;
+  gap: 0.9rem;
 }
 
 .colophon-seal {
@@ -1165,8 +1452,8 @@ a {
 }
 
 .colophon-title {
-  margin: 0.18rem 0 0;
-  font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+  margin: 0.16rem 0 0;
+  font-size: clamp(1.32rem, 2.2vw, 1.68rem);
   font-weight: 500;
   line-height: 1.35;
   letter-spacing: 0.14em;
@@ -1175,36 +1462,49 @@ a {
 .colophon-summary {
   margin: 0;
   color: var(--ink-2);
-  font-size: 0.98rem;
-  line-height: 1.85;
+  font-size: 0.95rem;
+  line-height: 1.82;
 }
 
 .colophon-actions {
   display: flex;
   align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
 }
 
 .rewind-btn {
-  padding: 0.48rem 1rem;
-  border: 1px solid var(--rule-strong);
+  padding: 0.46rem 1rem;
+  border: 1px solid var(--ink);
   font-family: var(--font-ui);
-  font-size: 0.78rem;
+  font-size: 0.77rem;
   font-weight: 500;
   letter-spacing: 0.08em;
   color: var(--ink);
-  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+  transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), border-color 160ms var(--ease-out);
 }
 
 .rewind-btn:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.rewind-btn--ghost {
+  border-color: var(--rule-strong);
+  color: var(--ink-2);
+}
+
+.rewind-btn--ghost:hover {
   background: var(--paper-subtle);
+  color: var(--ink);
   border-color: var(--ink);
 }
 
 .archive-accordions {
   display: flex;
   flex-direction: column;
-  gap: 0.7rem;
-  margin-top: 0.35rem;
+  gap: 0.65rem;
+  margin-top: 0.25rem;
 }
 
 .archive-disclosure {
@@ -1217,11 +1517,11 @@ a {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.82rem 1.05rem;
+  padding: 0.78rem 1rem;
   cursor: pointer;
   list-style: none;
   font-family: var(--font-ui);
-  font-size: 0.84rem;
+  font-size: 0.83rem;
   font-weight: 500;
   letter-spacing: 0.04em;
   color: var(--ink);
@@ -1247,9 +1547,9 @@ a {
 }
 
 .disclosure-body {
-  padding: 0.85rem 1.05rem 1rem;
+  padding: 0.8rem 1rem 0.95rem;
   border-top: 1px solid var(--rule);
-  max-height: clamp(180px, 34vh, 290px);
+  max-height: clamp(160px, 28vh, 250px);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -1261,10 +1561,10 @@ a {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 0.52rem;
   font-family: var(--font-ui);
-  font-size: 0.79rem;
-  line-height: 1.6;
+  font-size: 0.78rem;
+  line-height: 1.58;
   color: var(--ink-2);
 }
 
@@ -1282,7 +1582,7 @@ a {
 
 .src-id {
   flex-shrink: 0;
-  min-width: 2.1rem;
+  min-width: 2.2rem;
   font-weight: 600;
   color: var(--ink);
 }
@@ -1393,56 +1693,61 @@ a {
     flex-direction: column;
     justify-content: center;
     height: 100%;
-    padding: clamp(1.25rem, 2.8vh, 2.5rem) clamp(2.5rem, 4.2vw, 4.5rem);
+    padding: clamp(1.1rem, 2.4vh, 2.2rem) clamp(2.8rem, 4.8vw, 5rem);
     border-bottom: 0;
     border-left: 1px solid var(--rule);
     overflow: hidden;
   }
 
+  /* 卷首铺满首屏宽度，开卷即完整居中，右侧不露空白断片 */
   html.has-horizontal .panel-cover {
-    width: min(92vw, 80rem);
+    width: 100vw;
+    min-width: 64rem;
     border-left: 0;
   }
 
   html.has-horizontal .panel-act {
-    width: clamp(22rem, 26vw, 28rem);
+    width: clamp(23rem, 28vw, 30rem);
   }
 
   html.has-horizontal .panel-narrative {
-    width: clamp(50rem, 64vw, 60rem);
+    width: clamp(56rem, 76vw, 68rem);
   }
 
   html.has-horizontal .panel-spread {
-    width: clamp(62rem, 78vw, 72rem);
+    width: clamp(66rem, 86vw, 78rem);
   }
 
   html.has-horizontal .panel-motto {
-    width: clamp(56rem, 72vw, 66rem);
+    width: clamp(62rem, 82vw, 74rem);
   }
 
   html.has-horizontal .panel-monument {
-    width: clamp(60rem, 76vw, 70rem);
+    width: clamp(64rem, 84vw, 76rem);
   }
 
   html.has-horizontal .panel-migration {
-    width: clamp(64rem, 80vw, 74rem);
+    width: clamp(66rem, 86vw, 78rem);
+  }
+
+  html.has-horizontal .panel-xjtu {
+    width: clamp(68rem, 88vw, 80rem);
   }
 
   html.has-horizontal .panel-colophon {
-    width: clamp(46rem, 62vw, 56rem);
-    padding-right: clamp(4rem, 7vw, 7rem);
+    width: clamp(68rem, 92vw, 84rem);
+    padding-right: clamp(3.5rem, 6vw, 6rem);
   }
 
-  /* 各开本双栏比例（横向与纵向桌面端共用双栏精致比例） */
   .cover-grid {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.85fr);
-    gap: clamp(2rem, 4vw, 4rem);
-    max-width: 74rem;
+    grid-template-columns: minmax(0, 1.24fr) minmax(0, 0.82fr);
+    gap: clamp(2rem, 4vw, 4.25rem);
+    max-width: 76rem;
     width: 100%;
   }
 
-  html.has-horizontal .cover-grid {
-    max-width: none;
+  .cover-acts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .cover-art img {
@@ -1452,56 +1757,46 @@ a {
   }
 
   .chapter-grid--notes {
-    grid-template-columns: minmax(0, 1.45fr) minmax(15rem, 0.82fr);
-    gap: clamp(2rem, 3.8vw, 3.75rem);
+    grid-template-columns: minmax(0, 1.42fr) minmax(16rem, 0.84fr);
+    gap: clamp(2.2rem, 4vw, 4rem);
     align-items: start;
-    max-width: 68rem;
     width: 100%;
-  }
-
-  html.has-horizontal .chapter-grid--notes {
-    max-width: none;
   }
 
   .chapter-grid--notes .side-column {
     padding-top: 0;
-    padding-left: 1.75rem;
+    padding-left: 1.85rem;
     border-top: 0;
     border-left: 1px solid var(--rule);
   }
 
   .chapter-grid--art-right {
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-    gap: clamp(2rem, 3.8vw, 3.75rem);
-    max-width: 68rem;
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+    gap: clamp(2.2rem, 4vw, 4rem);
     width: 100%;
   }
 
   .chapter-grid--art-left {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-    gap: clamp(2rem, 3.8vw, 3.75rem);
-    max-width: 68rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr);
+    gap: clamp(2.2rem, 4vw, 4rem);
     width: 100%;
   }
 
   .chapter-grid--archive-left {
     grid-template-columns: minmax(17rem, 0.78fr) minmax(0, 1.18fr);
-    gap: clamp(2rem, 3.8vw, 3.75rem);
-    max-width: 68rem;
+    gap: clamp(2.2rem, 4vw, 4rem);
     width: 100%;
   }
 
   .chapter-grid--motto {
-    grid-template-columns: minmax(0, 1.15fr) minmax(19rem, 0.85fr);
-    gap: clamp(2rem, 3.8vw, 3.5rem);
-    max-width: 68rem;
+    grid-template-columns: minmax(0, 1.12fr) minmax(20rem, 0.88fr);
+    gap: clamp(2.2rem, 4vw, 3.8rem);
     width: 100%;
   }
 
   .monument-grid {
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
     gap: clamp(2.5rem, 4.2vw, 4.25rem);
-    max-width: 68rem;
     width: 100%;
   }
 
@@ -1511,46 +1806,53 @@ a {
   }
 
   .migration-grid {
-    grid-template-columns: minmax(0, 1.15fr) minmax(20rem, 0.9fr);
-    gap: clamp(2rem, 3.5vw, 3.25rem);
-    max-width: 72rem;
+    grid-template-columns: minmax(0, 1.12fr) minmax(20rem, 0.9fr);
+    gap: clamp(2rem, 3.6vw, 3.5rem);
     width: 100%;
   }
 
-  html.has-horizontal .chapter-grid--art-right,
-  html.has-horizontal .chapter-grid--art-left,
-  html.has-horizontal .chapter-grid--archive-left,
-  html.has-horizontal .chapter-grid--motto,
-  html.has-horizontal .monument-grid,
-  html.has-horizontal .migration-grid {
-    max-width: none;
+  .chapter-grid--xjtu {
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.04fr);
+    gap: clamp(2.2rem, 3.8vw, 3.8rem);
+    width: 100%;
+  }
+
+  .colophon-grid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: clamp(2.2rem, 4vw, 4rem);
+    align-items: start;
+    width: 100%;
+  }
+
+  .colophon-inner {
+    padding-left: clamp(1.5rem, 2.6vw, 2.5rem);
+    border-left: 1px solid var(--rule);
   }
 
   /* 桌面横向高度安全限制：保证图片绝不被截断 */
   .spread-figure img {
-    max-height: clamp(210px, 43vh, 390px);
+    max-height: clamp(200px, 41vh, 375px);
     width: auto;
     margin: 0 auto;
   }
 
+  .panel-xjtu .spread-figure img {
+    max-height: clamp(175px, 34vh, 300px);
+  }
+
   .art-woodblock--wide img {
-    max-height: clamp(150px, 28vh, 250px);
+    max-height: clamp(145px, 26vh, 235px);
     width: auto;
     margin: 0 auto;
   }
 
   .archival-mount img {
-    max-height: clamp(210px, 40vh, 360px);
+    max-height: clamp(200px, 39vh, 350px);
     width: auto;
     margin: 0 auto;
   }
 
-  html.has-horizontal .colophon-inner {
-    max-width: none;
-    width: 100%;
-  }
-
-  /* 底部卷轴年表尺（仅横向画卷激活时显示） */
+  /* 底部卷轴年表尺 */
   html.has-horizontal .chronicle-bar {
     position: fixed;
     left: 0;
@@ -1574,7 +1876,7 @@ a {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 0.25rem;
+    gap: 0.2rem;
     padding-top: 4px;
   }
 
@@ -1604,7 +1906,7 @@ a {
     flex-direction: column;
     align-items: center;
     gap: 0.35rem;
-    padding: 0 0.25rem;
+    padding: 0 0.22rem;
     color: var(--ink-3);
     transition: color 150ms var(--ease-out);
   }
@@ -1615,12 +1917,12 @@ a {
     border-radius: 50%;
     background: var(--paper);
     border: 1.5px solid var(--rule-strong);
-    transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), transform 150ms var(--ease-out);
+    transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), transform 180ms var(--ease-out);
   }
 
   .stop-label {
     font-family: var(--font-ui);
-    font-size: 0.7rem;
+    font-size: 0.69rem;
     letter-spacing: 0.04em;
     line-height: 1;
   }
@@ -1647,140 +1949,158 @@ a {
   .stop-btn.is-active .stop-dot {
     background: var(--accent);
     border-color: var(--accent);
-    transform: scale(1.3);
+    transform: scale(1.35);
   }
 }
 
-/* 矮屏笔记本精细适配（例如 1280×720） */
-@media (min-width: 960px) and (max-height: 780px) {
+/* 矮屏笔记本精细适配（如 MacBook Air 1280×760 / 720） */
+@media (min-width: 960px) and (max-height: 800px) {
   body {
     font-size: 14.5px;
     line-height: 1.66;
   }
 
   html.has-horizontal .panel {
-    padding-top: 0.75rem;
-    padding-bottom: 0.75rem;
+    padding-top: 0.7rem;
+    padding-bottom: 0.7rem;
   }
 
   .chapter-head {
-    margin-bottom: 0.7rem;
+    margin-bottom: 0.68rem;
   }
 
   .chapter-head--compact {
-    margin-bottom: 0.5rem;
-  }
-
-  .chapter-year {
-    font-size: 2.05rem;
-  }
-
-  .chapter-title {
-    font-size: 1.28rem;
-  }
-
-  .chapter-prose p {
-    margin-bottom: 0.52rem;
-  }
-
-  .chapter-prose--compact p {
-    font-size: 0.9rem;
-    line-height: 1.62;
     margin-bottom: 0.45rem;
   }
 
+  .chapter-year {
+    font-size: 2rem;
+  }
+
+  .chapter-title {
+    font-size: 1.24rem;
+  }
+
+  .chapter-prose p {
+    margin-bottom: 0.5rem;
+  }
+
+  .chapter-prose--compact p {
+    font-size: 0.88rem;
+    line-height: 1.6;
+    margin-bottom: 0.42rem;
+  }
+
   .pull-quote {
-    margin-top: 0.75rem;
-    padding-top: 0.62rem;
+    margin-top: 0.7rem;
+    padding-top: 0.58rem;
   }
 
   .pull-quote p {
-    font-size: 0.94rem;
+    font-size: 0.93rem;
     line-height: 1.58;
   }
 
   .pull-quote--tight {
-    margin-top: 0.55rem;
-    padding-top: 0.5rem;
+    margin-top: 0.5rem;
+    padding-top: 0.46rem;
   }
 
   .source-refs {
-    margin-top: 0.55rem;
+    margin-top: 0.5rem;
   }
 
   .cover-title {
-    font-size: 3.6rem;
+    font-size: 3.55rem;
+  }
+
+  .cover-subtitle {
+    font-size: 1.38rem;
   }
 
   .cover-lead {
-    margin-top: 0.75rem;
-    font-size: 0.88rem;
+    margin-top: 0.7rem;
+    font-size: 0.87rem;
     line-height: 1.66;
   }
 
   .cover-acts {
-    margin-top: 1rem;
-    padding-top: 0.75rem;
+    margin-top: 0.95rem;
+    padding-top: 0.7rem;
   }
 
   .cover-cue {
-    margin-top: 0.9rem;
+    margin-top: 0.85rem;
   }
 
   .cover-art img {
-    max-height: 52vh;
+    max-height: 50vh;
   }
 
   .spread-figure img {
-    max-height: 36vh;
+    max-height: 35vh;
+  }
+
+  .panel-xjtu .spread-figure img {
+    max-height: 28vh;
   }
 
   .art-woodblock--wide img {
-    max-height: 21vh;
+    max-height: 20vh;
   }
 
   .archival-mount img {
-    max-height: 34vh;
+    max-height: 33vh;
   }
 
-  .migration-left {
+  .migration-left,
+  .figure-stack {
     gap: 0.55rem;
   }
 
   .motto-widget,
   .route-widget {
-    padding: 0.9rem 1rem;
-    gap: 0.6rem;
+    padding: 0.85rem 0.95rem;
+    gap: 0.55rem;
+  }
+
+  .xjtu-tabs {
+    padding: 0.72rem 0.85rem;
   }
 
   .route-map-wrap {
-    padding: 0.3rem;
+    padding: 0.25rem;
   }
 
   .route-svg {
-    max-height: 195px;
+    max-height: 185px;
   }
 
   .seal-btn {
-    font-size: 1.3rem;
+    font-size: 1.26rem;
   }
 
   .motto-detail {
-    min-height: 5.5rem;
-    padding-top: 0.6rem;
+    min-height: 4.8rem;
+    padding-top: 0.55rem;
   }
 
   .monument-quote p {
-    font-size: 1.44rem;
-    line-height: 1.62;
+    font-size: 1.42rem;
+    line-height: 1.6;
   }
 
-  .mini-timeline {
-    gap: 0.45rem;
+  .doc-card {
+    padding: 0.52rem 0.65rem 0.56rem;
   }
 
-  .mini-timeline > div {
-    padding-bottom: 0.4rem;
+  .doc-desc {
+    font-size: 0.73rem;
+    line-height: 1.46;
+  }
+
+  .disclosure-body {
+    max-height: 175px;
   }
 }
 
@@ -1790,7 +2110,8 @@ a {
     padding: 0 1rem;
   }
 
-  .brand-dates,
+  .brand-sep,
+  .brand-sub,
   .active-readout {
     display: none;
   }
@@ -1826,9 +2147,13 @@ a {
     grid-template-columns: 1fr;
     gap: 0.15rem;
   }
+
+  .xjtu-tab-list {
+    grid-template-columns: 1fr;
+  }
 }
 
-/* 尊重减少动态效果偏好：切回安静纵向书卷，零平移/视差 */
+/* 尊重减少动态效果偏好：安静纵向书卷，零平移/视差 */
 @media (prefers-reduced-motion: reduce) {
   .scroll-stage {
     overflow: visible;
@@ -1859,7 +2184,10 @@ a {
   .art-woodblock img,
   .archival-mount img,
   .seal-btn,
-  .stop-dot {
+  .stop-dot,
+  .doc-card,
+  .doc-arrow,
+  .pull-quote::before {
     transition: none;
   }
 
