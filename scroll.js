@@ -1,7 +1,7 @@
 // 唐文治生平长卷交互与双向动效引擎：
-// 1. 桌面端由本地 Lenis + GSAP ScrollTrigger 驱动横向展卷、差异化章节动效与精准对齐年表尺；
+// 1. 桌面端由本地 Lenis + GSAP ScrollTrigger 驱动横向展卷、差异化章节动效、背景淡墨视差与精准对齐年表尺；
 // 2. 移动端或窄屏提供轻量纵向动效，开启「减少动态效果」时保持零动效安静纵向排版；
-// 3. 包含默认静音古琴配乐与 Web Audio 交互音效、校训盖印、西迁水陆行舟图、XJTU 传承、8 题展卷问学与可保存朱印书签卡。
+// 3. 包含默认静音古琴配乐与 Web Audio 微音效、6 枚逛展集印册、奏折八策、出洋札记、校训盖印、三笺往还、筹款拆解、西迁一键行舟、孤岛拒签、8 题展卷问学与可保存朱印书签卡。
 
 const stage = document.querySelector("#scroll-stage");
 const track = document.querySelector("#scroll-track");
@@ -100,7 +100,6 @@ function initSoundSystem() {
     }
   });
 
-  // 落印轻响（仅在用户开启声音时发声）
   function playSeal() {
     if (!enabled) return;
     const ctx = ensureCtx();
@@ -119,7 +118,6 @@ function initSoundSystem() {
     osc.stop(now + 0.1);
   }
 
-  // 古琴泛音提示（答对清亮五声音阶，答错轻沉单音）
   function playChime(isCorrect) {
     if (!enabled) return;
     const ctx = ensureCtx();
@@ -145,8 +143,180 @@ function initSoundSystem() {
 }
 
 // ============================================================================
-// 二、四字校训印鉴交互（1910 年，据校史文献 S1 记述）
+// 二、全卷逛展集印册（6 枚互动朱印）
 // ============================================================================
+
+const STAMP_LABELS = {
+  memorial: "万言策",
+  motto: "勤俭印",
+  letters: "尚实印",
+  migration: "三舟印",
+  refusal: "骨气印",
+  quiz: "问学印",
+};
+
+function initStampPassport(soundApi, cardApi) {
+  const toggleBtn = document.querySelector("#passport-toggle");
+  const popover = document.querySelector("#passport-popover");
+  const countEl = document.querySelector("#passport-count");
+  const popStatEl = document.querySelector("#passport-pop-stat");
+  const toastEl = document.querySelector("#stamp-toast");
+  const stampBtns = Array.from(document.querySelectorAll(".passport-stamp[data-stamp]"));
+  if (!toggleBtn || !popover) {
+    return { collect() {}, close() {} };
+  }
+
+  const total = Object.keys(STAMP_LABELS).length;
+  const collected = new Set();
+  let toastTimer = 0;
+
+  try {
+    const saved = JSON.parse(window.sessionStorage.getItem("rujing_stamps") || "[]");
+    if (Array.isArray(saved)) saved.forEach((k) => { if (STAMP_LABELS[k]) collected.add(k); });
+  } catch {
+    // 无痕模式忽略 sessionStorage
+  }
+
+  function syncUI() {
+    const n = collected.size;
+    if (countEl) countEl.textContent = `${n}/${total}`;
+    if (popStatEl) popStatEl.textContent = `${n} / ${total}`;
+    toggleBtn.classList.toggle("has-stamps", n > 0);
+    stampBtns.forEach((btn) => {
+      btn.classList.toggle("is-collected", collected.has(btn.dataset.stamp));
+    });
+    if (cardApi && cardApi.setPassportCount) {
+      cardApi.setPassportCount(n, total);
+    }
+  }
+
+  function showToast(text) {
+    if (!toastEl) return;
+    toastEl.textContent = text;
+    toastEl.hidden = false;
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => {
+      toastEl.hidden = true;
+    }, 2600);
+  }
+
+  function close() {
+    if (popover.hidden) return;
+    popover.hidden = true;
+    toggleBtn.setAttribute("aria-expanded", "false");
+  }
+
+  toggleBtn.addEventListener("click", (event) => {
+    event.stopPropagation();
+    const opening = popover.hidden;
+    popover.hidden = !opening;
+    toggleBtn.setAttribute("aria-expanded", String(opening));
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!popover.hidden && !popover.contains(event.target) && event.target !== toggleBtn) {
+      close();
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") close();
+  });
+
+  stampBtns.forEach((btn) => {
+    btn.addEventListener("click", close);
+  });
+
+  syncUI();
+
+  return {
+    close,
+    collect(key) {
+      if (!STAMP_LABELS[key] || collected.has(key)) return;
+      collected.add(key);
+      try {
+        window.sessionStorage.setItem("rujing_stamps", JSON.stringify(Array.from(collected)));
+      } catch {
+        // 忽略存储限制
+      }
+      syncUI();
+      soundApi.playChime(true);
+      const n = collected.size;
+      const msg =
+        n === total
+          ? `六印集齐！已为你的「一等书签」解锁特别金红题跋`
+          : `已收「${STAMP_LABELS[key]}」 · 集印 ${n}/${total}`;
+      showToast(msg);
+    },
+  };
+}
+
+// ============================================================================
+// 三、章节小机关：第 1 章奏折八策、第 2 章出洋札记、第 4 章校训印鉴、第 5/6 章信笺与筹款、第 10 章孤岛抉择
+// ============================================================================
+
+const MEMORIAL_EDICTS = [
+  { title: "正人心", desc: "危局之中先立士风与民心，维系礼义廉耻，不因求变而丢掉做人根本。" },
+  { title: "务刚断", desc: "朝政决断不可优柔观望，面对外患须当机立断、赏罚分明。" },
+  { title: "奖气节", desc: "褒扬忠直敢言之士，斥退苟且阿谀之徒，使士大夫敢任天下事。" },
+  { title: "正官常", desc: "整饬吏治、革除冗弊，官场清正方能上下一心推行新政。" },
+  { title: "拔真才", desc: "破格选用通晓实务与新学的真才实学之士，不拘陈旧资历。" },
+  { title: "改武科", desc: "革除弓箭石锁旧武科，改习近代兵学与新式操演以强国防。" },
+  { title: "联邦交", desc: "明察国际情势、讲究外交谋略，不可闭目自守陷入孤立。" },
+  { title: "塞漏卮", desc: "振兴实业、护持利权，堵住白银外流与通商失衡之缺口。" },
+];
+
+function initMemorialWidget(soundApi, passportApi) {
+  const chips = Array.from(document.querySelectorAll("#memorial-chips .memorial-chip"));
+  const readout = document.querySelector("#memorial-readout");
+  if (!chips.length || !readout) return;
+
+  chips.forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const idx = Number(chip.dataset.edict) || 0;
+      const item = MEMORIAL_EDICTS[idx];
+      if (!item) return;
+      chips.forEach((c) => {
+        const active = c === chip;
+        c.classList.toggle("is-active", active);
+        c.setAttribute("aria-selected", String(active));
+      });
+      soundApi.playSeal();
+      passportApi.collect("memorial");
+      swapContentWithFade(readout, () => {
+        readout.innerHTML = `<strong>${item.title}：</strong>${item.desc}`;
+      });
+    });
+  });
+}
+
+const VOYAGE_NOTES = {
+  uk: "1902 年 5 月随载振赴伦敦贺英王加冕，细访牛津大学，赞叹「名儒名相皆出其中」（S1）。",
+  be: "在比利时逐项查考大学九门专科（政治、律例、格物、教术、医学、化学、矿学、电学、桥路工程）及学费、师资与考核（S15）。",
+  book: "历时半年、行程八万里，归途顺访法、德、美、日，回国参与编撰《英轺日记》十二卷（S12）。",
+};
+
+function initVoyageWidget(soundApi) {
+  const tabs = Array.from(document.querySelectorAll(".mini-tab[data-voyage]"));
+  const readout = document.querySelector("#voyage-readout");
+  if (!tabs.length || !readout) return;
+
+  tabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const key = tab.dataset.voyage;
+      if (!VOYAGE_NOTES[key]) return;
+      tabs.forEach((t) => {
+        const active = t === tab;
+        t.classList.toggle("is-active", active);
+        t.setAttribute("aria-selected", String(active));
+      });
+      soundApi.playSeal();
+      swapContentWithFade(readout, () => {
+        readout.textContent = VOYAGE_NOTES[key];
+      });
+    });
+  });
+}
 
 const MOTTO_DATA = {
   qin: {
@@ -167,7 +337,7 @@ const MOTTO_DATA = {
   },
 };
 
-function initMottoWidget(soundApi) {
+function initMottoWidget(soundApi, passportApi) {
   const buttons = Array.from(document.querySelectorAll(".seal-btn[data-motto]"));
   const detailEl = document.querySelector("#motto-detail");
   const charEl = document.querySelector("#motto-char");
@@ -186,6 +356,7 @@ function initMottoWidget(soundApi) {
       targetBtn.classList.add("is-stamping");
     }
     soundApi.playSeal();
+    passportApi.collect("motto");
     if (key === currentKey) return;
     currentKey = key;
     buttons.forEach((btn) => {
@@ -204,8 +375,103 @@ function initMottoWidget(soundApi) {
   });
 }
 
+const LETTER_DATA = {
+  speech: {
+    heading: "工业为最有价值的学问",
+    text: "1916 年 12 月 11 日，即将出任北大校长的蔡元培来校讲演，直言路、电两科关乎国家交通尤为重要，并称赞交大筹建藏书楼与提倡体育之举（S1）。",
+  },
+  anniv: {
+    heading: "成绩之优美，为举国学校所仰慕",
+    text: "1917 年 4 月 26 日学校举行二十周年校庆，唐文治主持大会，蔡元培专程到贺，高度赞誉交大办学成绩居全国前列（S1、S5）。",
+  },
+  recruit: {
+    heading: "两函托请代办北大在沪招生",
+    text: "1917 年 5 月 25 日与 31 日，蔡元培两度致函唐文治，信任交大严整校风，郑重委托本校代办北京大学在上海的招生事宜（S5）。",
+  },
+};
+
+const FUND_DATA = {
+  ministry: "<strong>交通部官拨（3 万余元）：</strong>建楼预算约八万元，交通部拨款尚不足半数，余款全赖校长牵头筹措（S1）。",
+  donor: "<strong>师生校友与社会募捐（5 万余元）：</strong>唐文治发《募捐启》并制定简章十二条，不到一年便集腋成裘补足缺口（S1）。",
+  tang: "<strong>唐文治校长首捐（1,000 元）：</strong>二十周年校庆之际，先生自己先捐出一千元作表率，带动师生校友踊跃解囊（S1）。",
+};
+
+function initLettersAndFundWidgets(soundApi, passportApi) {
+  const letterTabs = Array.from(document.querySelectorAll(".mini-tab[data-letter]"));
+  const letterSlip = document.querySelector("#letter-slip");
+  const letterHead = document.querySelector("#letter-heading");
+  const letterText = document.querySelector("#letter-text");
+
+  if (letterTabs.length && letterSlip && letterHead && letterText) {
+    letterTabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const item = LETTER_DATA[tab.dataset.letter];
+        if (!item) return;
+        letterTabs.forEach((t) => {
+          const active = t === tab;
+          t.classList.toggle("is-active", active);
+          t.setAttribute("aria-selected", String(active));
+        });
+        soundApi.playSeal();
+        passportApi.collect("letters");
+        swapContentWithFade(letterSlip, () => {
+          letterHead.textContent = item.heading;
+          letterText.textContent = item.text;
+        });
+      });
+    });
+  }
+
+  const fundSegs = Array.from(document.querySelectorAll(".fund-seg[data-fund]"));
+  const fundNote = document.querySelector("#fund-note");
+  if (fundSegs.length && fundNote) {
+    fundSegs.forEach((seg) => {
+      seg.addEventListener("click", () => {
+        const html = FUND_DATA[seg.dataset.fund];
+        if (!html) return;
+        fundSegs.forEach((s) => {
+          const active = s === seg;
+          s.classList.toggle("is-active", active);
+          s.setAttribute("aria-selected", String(active));
+        });
+        soundApi.playSeal();
+        passportApi.collect("letters");
+        swapContentWithFade(fundNote, () => {
+          fundNote.innerHTML = html;
+        });
+      });
+    });
+  }
+}
+
+function initDilemmaWidget(soundApi, passportApi) {
+  const card = document.querySelector("#dilemma-card");
+  const refuseBtn = document.querySelector("#dilemma-refuse-btn");
+  const altBtn = document.querySelector("#dilemma-alt-btn");
+  const resultEl = document.querySelector("#dilemma-result");
+  if (!card || !refuseBtn || !altBtn || !resultEl) return;
+
+  refuseBtn.addEventListener("click", () => {
+    card.classList.remove("is-stamped");
+    void card.offsetWidth;
+    card.classList.add("is-stamped");
+    soundApi.playSeal();
+    passportApi.collect("refusal");
+    resultEl.hidden = false;
+    resultEl.innerHTML =
+      "<strong>先生原话：</strong>「行年七八十，此字可以不签矣！」此后以私塾名义办「国学专修馆」，生活再拮据亦不取敌伪分文（S11、S14）。";
+  });
+
+  altBtn.addEventListener("click", () => {
+    soundApi.playSeal();
+    resultEl.hidden = false;
+    resultEl.textContent =
+      "一旦签字登记，便等于为敌伪接管的伪交大背书。唐文治一生重廉节、尚骨气，宁可租借中学教室下午授课、忍饥守清贫，也绝不低头。点左侧「断然拒签」落章。";
+  });
+}
+
 // ============================================================================
-// 三、1937–1938 西迁水陆交互图与沿线行舟（史实据 S11）
+// 四、1937–1938 西迁水陆交互图与「一键重走西迁路」自动行舟（史实据 S11）
 // ============================================================================
 
 const MIGRATION_STOPS = {
@@ -246,7 +512,9 @@ const MIGRATION_STOPS = {
   },
 };
 
-function initMigrationMap(soundApi) {
+const TOUR_ORDER = ["wuxi", "zhenjiang", "hankou", "changsha", "xiangxiang", "guilin"];
+
+function initMigrationMap(soundApi, passportApi) {
   const nodes = Array.from(document.querySelectorAll(".route-node[data-stop]"));
   const cardEl = document.querySelector("#route-card");
   const dateEl = document.querySelector("#route-date");
@@ -254,42 +522,75 @@ function initMigrationMap(soundApi) {
   const descEl = document.querySelector("#route-desc");
   const routePath = document.querySelector("#migration-path");
   const boatEl = document.querySelector("#route-boat");
+  const playBtn = document.querySelector("#route-play-btn");
   if (!nodes.length || !cardEl || !dateEl || !placeEl || !descEl) {
     return { setBoatProgress() {} };
   }
 
   let currentStop = "wuxi";
   let userPickedStop = false;
+  let boatRatio = 0;
+  let tourTimer = 0;
+  let tourPlaying = false;
   const totalLen =
     routePath && typeof routePath.getTotalLength === "function" ? routePath.getTotalLength() : 0;
 
   function placeBoatAtRatio(ratio) {
     if (!boatEl || !routePath || totalLen <= 0) return;
     const clamped = Math.max(0, Math.min(1, ratio));
+    boatRatio = clamped;
     const pt = routePath.getPointAtLength(clamped * totalLen);
     boatEl.style.opacity = "1";
     boatEl.setAttribute("transform", `translate(${pt.x.toFixed(1)},${pt.y.toFixed(1)})`);
   }
 
-  function selectStop(key) {
+  function glideBoatTo(targetRatio) {
+    if (!window.gsap || totalLen <= 0) {
+      placeBoatAtRatio(targetRatio);
+      return;
+    }
+    const obj = { t: boatRatio };
+    window.gsap.to(obj, {
+      t: targetRatio,
+      duration: 0.72,
+      ease: "power2.inOut",
+      onUpdate() {
+        placeBoatAtRatio(obj.t);
+      },
+    });
+  }
+
+  function stopTour() {
+    tourPlaying = false;
+    window.clearTimeout(tourTimer);
+    if (playBtn) {
+      playBtn.classList.remove("is-playing");
+      playBtn.setAttribute("aria-pressed", "false");
+      playBtn.textContent = "▶ 重走西迁路";
+    }
+  }
+
+  function selectStop(key, fromTour = false) {
     const info = MIGRATION_STOPS[key];
     if (!info) return;
     userPickedStop = true;
+    if (!fromTour) stopTour();
     soundApi.playSeal();
+    passportApi.collect("migration");
 
     const targetNode = nodes.find((n) => n.dataset.stop === key);
     if (targetNode && boatEl) {
       const prog = Number(targetNode.dataset.progress);
       if (prog >= 0 && totalLen > 0) {
-        placeBoatAtRatio(prog);
+        if (fromTour) glideBoatTo(prog);
+        else placeBoatAtRatio(prog);
       } else {
-        // 上海为返沪虚线终点
         boatEl.style.opacity = "0.55";
         boatEl.setAttribute("transform", "translate(360,112)");
       }
     }
 
-    if (key === currentStop) return;
+    if (key === currentStop && !fromTour) return;
     currentStop = key;
     nodes.forEach((n) => {
       n.classList.toggle("is-active", n.dataset.stop === key);
@@ -298,6 +599,37 @@ function initMigrationMap(soundApi) {
       dateEl.textContent = info.date;
       placeEl.textContent = info.place;
       descEl.textContent = info.desc;
+    });
+  }
+
+  if (playBtn) {
+    playBtn.addEventListener("click", () => {
+      if (tourPlaying) {
+        stopTour();
+        return;
+      }
+      tourPlaying = true;
+      playBtn.classList.add("is-playing");
+      playBtn.setAttribute("aria-pressed", "true");
+      playBtn.textContent = "❚❚ 暂停行舟";
+
+      // 保证路线完全显示以便演示
+      if (routePath && totalLen > 0) {
+        routePath.style.strokeDashoffset = "0";
+      }
+
+      let idx = 0;
+      function nextStop() {
+        if (!tourPlaying) return;
+        selectStop(TOUR_ORDER[idx], true);
+        idx += 1;
+        if (idx < TOUR_ORDER.length) {
+          tourTimer = window.setTimeout(nextStop, 1550);
+        } else {
+          tourTimer = window.setTimeout(stopTour, 1200);
+        }
+      }
+      nextStop();
     });
   }
 
@@ -313,13 +645,13 @@ function initMigrationMap(soundApi) {
 
   return {
     setBoatProgress(progress) {
-      if (!userPickedStop) placeBoatAtRatio(progress);
+      if (!userPickedStop && !tourPlaying) placeBoatAtRatio(progress);
     },
   };
 }
 
 // ============================================================================
-// 四、第十二章 XJTU 薪火传承切换模块（据西安交通大学官网 S16–S19）
+// 五、第十二章 XJTU 薪火传承切换模块（据西安交通大学官网 S16–S19）
 // ============================================================================
 
 const XJTU_TABS = {
@@ -378,7 +710,7 @@ function initXjtuTabs(soundApi) {
 }
 
 // ============================================================================
-// 五、互动展厅：展卷问学（8 题纯前端史料问答）+ 我的第一等朱印书签卡
+// 六、互动展厅：展卷问学（8 题纯前端史料问答）+ 我的第一等毛笔朱印书签卡
 // ============================================================================
 
 const QUIZ_ITEMS = [
@@ -499,13 +831,17 @@ function initCardStudio(soundApi) {
   const quoteBtns = Array.from(document.querySelectorAll("#card-quote-picker .quote-chip"));
   const noteInput = document.querySelector("#card-note-input");
   const downloadBtn = document.querySelector("#card-download-btn");
-  if (!canvas || !preview) return { setQuizBadge() {}, render() {} };
+  if (!canvas || !preview) {
+    return { setQuizBadge() {}, setPassportCount() {}, render() {} };
+  }
 
   const state = {
     seal: "勤",
     quoteIdx: 0,
     note: "",
     quizBadge: "饮水思源 · 一等风骨",
+    stampsCount: 0,
+    stampsTotal: 6,
   };
 
   function render() {
@@ -513,18 +849,35 @@ function initCardStudio(soundApi) {
     if (!ctx) return;
     const W = canvas.width;
     const H = canvas.height;
+    const brush = '"Ma Shan Zheng", "Noto Serif SC", "Songti SC", serif';
+    const display = '"LXGW WenKai", "Kaiti SC", "STKaiti", "Noto Serif SC", serif';
     const serif = '"Noto Serif SC", "Songti SC", "STSong", serif';
     const ui = '"PingFang SC", "Noto Sans SC", -apple-system, sans-serif';
 
-    // 暖宣纸底色
-    ctx.fillStyle = "#f5f4ed";
+    const allStamped = state.stampsCount >= state.stampsTotal;
+
+    // 暖宣纸渐变底色
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, "#f7f3e8");
+    grad.addColorStop(1, "#f1ecdf");
+    ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
 
-    // 极细双线宣纸框与角饰
-    ctx.strokeStyle = "rgba(20, 20, 19, 0.28)";
+    // 宣纸细帘纹
+    ctx.strokeStyle = "rgba(20, 20, 19, 0.028)";
+    ctx.lineWidth = 1;
+    for (let y = 24; y < H; y += 22) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(W, y);
+      ctx.stroke();
+    }
+
+    // 外双框（集齐六印点缀暗金红细框）
+    ctx.strokeStyle = allStamped ? "rgba(176, 114, 42, 0.65)" : "rgba(20, 20, 19, 0.28)";
     ctx.lineWidth = 2;
     ctx.strokeRect(36, 36, W - 72, H - 72);
-    ctx.strokeStyle = "rgba(20, 20, 19, 0.12)";
+    ctx.strokeStyle = allStamped ? "rgba(201, 43, 47, 0.3)" : "rgba(20, 20, 19, 0.12)";
     ctx.lineWidth = 1;
     ctx.strokeRect(48, 48, W - 96, H - 96);
 
@@ -539,31 +892,44 @@ function initCardStudio(soundApi) {
     ctx.fillStyle = "#c92b2f";
     ctx.fillRect(W / 2 - 28, 138, 56, 2.5);
 
-    // 中心朱砂方印
+    // 中心毛笔朱砂方印
     const sealSize = 216;
     const sx = (W - sealSize) / 2;
-    const sy = 192;
+    const sy = 190;
     ctx.fillStyle = "#c92b2f";
     ctx.fillRect(sx, sy, sealSize, sealSize);
-    ctx.strokeStyle = "rgba(245, 244, 237, 0.42)";
+    ctx.strokeStyle = "rgba(245, 244, 237, 0.48)";
     ctx.lineWidth = 2;
     ctx.strokeRect(sx + 10, sy + 10, sealSize - 20, sealSize - 20);
 
-    ctx.fillStyle = "#f5f4ed";
-    ctx.font = `600 132px ${serif}`;
-    ctx.fillText(state.seal, W / 2, sy + sealSize / 2 + 5);
+    ctx.fillStyle = "#f7f3e8";
+    ctx.font = `400 146px ${brush}`;
+    ctx.fillText(state.seal, W / 2, sy + sealSize / 2 + 6);
+
+    // 集齐六印角标闲章
+    if (allStamped) {
+      ctx.strokeStyle = "#b0722a";
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(W - 146, 192, 68, 110);
+      ctx.fillStyle = "#b0722a";
+      ctx.font = `400 24px ${brush}`;
+      ctx.fillText("茹", W - 112, 222);
+      ctx.fillText("经", W - 112, 248);
+      ctx.fillText("六", W - 112, 274);
+      ctx.fillText("印", W - 112, 298);
+    }
 
     // 印下副标
     ctx.fillStyle = "#5d5a53";
     ctx.font = `400 22px ${serif}`;
-    ctx.fillText("唐文治先生寄语", W / 2, 466);
+    ctx.fillText("唐文治先生寄语", W / 2, 462);
 
-    // 选定寄语正文
+    // 选定寄语正文（霞鹜文楷）
     const qObj = CARD_QUOTES[state.quoteIdx] || CARD_QUOTES[0];
     ctx.fillStyle = "#141413";
-    ctx.font = `500 38px ${serif}`;
+    ctx.font = `400 40px ${display}`;
     const lineH = 62;
-    const startY = 548 - ((qObj.lines.length - 2) * lineH) / 2;
+    const startY = 546 - ((qObj.lines.length - 2) * lineH) / 2;
     qObj.lines.forEach((line, i) => {
       ctx.fillText(line, W / 2, startY + i * lineH);
     });
@@ -578,18 +944,23 @@ function initCardStudio(soundApi) {
     ctx.strokeStyle = "rgba(20, 20, 19, 0.14)";
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(116, 818);
-    ctx.lineTo(W - 116, 818);
+    ctx.moveTo(116, 816);
+    ctx.lineTo(W - 116, 816);
     ctx.stroke();
 
     ctx.fillStyle = "#363532";
     ctx.font = `400 26px ${serif}`;
-    ctx.fillText(`「${customNote}」`, W / 2, 872);
+    ctx.fillText(`「${customNote}」`, W / 2, 868);
 
-    // 问学徽记行
-    ctx.fillStyle = "#c92b2f";
+    // 问学与集印徽记行
+    const badgeLine = allStamped
+      ? `${state.quizBadge} · 六印全收`
+      : state.stampsCount > 0
+        ? `${state.quizBadge} · 集印 ${state.stampsCount}/${state.stampsTotal}`
+        : state.quizBadge;
+    ctx.fillStyle = allStamped ? "#b0722a" : "#c92b2f";
     ctx.font = `500 20px ${ui}`;
-    ctx.fillText(state.quizBadge, W / 2, 938);
+    ctx.fillText(badgeLine, W / 2, 936);
 
     // 底部网址
     ctx.fillStyle = "#5d5a53";
@@ -599,7 +970,7 @@ function initCardStudio(soundApi) {
     try {
       preview.src = canvas.toDataURL("image/png");
     } catch {
-      // canvas 导出失败时保留空态
+      // 忽略导出异常
     }
   }
 
@@ -654,10 +1025,15 @@ function initCardStudio(soundApi) {
       state.quizBadge = text;
       render();
     },
+    setPassportCount(n, total) {
+      state.stampsCount = n;
+      state.stampsTotal = total;
+      render();
+    },
   };
 }
 
-function initQuiz(soundApi, cardApi, drawerApi) {
+function initQuiz(soundApi, cardApi, passportApi, drawerApi) {
   const stepEl = document.querySelector("#quiz-step");
   const scoreEl = document.querySelector("#quiz-score");
   const dotsEl = document.querySelector("#quiz-dots");
@@ -745,6 +1121,7 @@ function initQuiz(soundApi, cardApi, drawerApi) {
   function showSummary() {
     bodyEl.hidden = true;
     summaryEl.hidden = false;
+    passportApi.collect("quiz");
     const total = QUIZ_ITEMS.length;
     let rank = "思源问学者";
     let desc = `本轮答对 ${score} / ${total} 题。右侧书签已为你更新题记，也可以翻回长卷各章细读史料后再测一次。`;
@@ -788,7 +1165,7 @@ function initQuiz(soundApi, cardApi, drawerApi) {
 }
 
 // ============================================================================
-// 六、目录抽屉与图录放大灯箱
+// 七、目录抽屉与图录放大灯箱
 // ============================================================================
 
 let activeController = null;
@@ -885,7 +1262,7 @@ function initLightbox() {
 }
 
 // ============================================================================
-// 七、阅读状态指示、精准年表标尺与平滑跳转
+// 八、阅读状态指示、精准年表标尺与平滑跳转
 // ============================================================================
 
 let currentPanelId = "cover";
@@ -1021,7 +1398,7 @@ function initJumpControls(drawerApi) {
 }
 
 // ============================================================================
-// 八、横向长卷引擎（差异化章节动效：开卷显墨、版画揭幕、老照落台、碑帖落墨、江河行舟）
+// 九、横向长卷引擎（差异化章节动效 + 淡墨底景慢速视差）
 // ============================================================================
 
 function enableHorizontalEngine(migrationApi) {
@@ -1041,7 +1418,9 @@ function enableHorizontalEngine(migrationApi) {
       wheelMultiplier: 0.95,
       gestureOrientation: "both",
       prevent: (node) =>
-        Boolean(node.closest(".disclosure-body, .toc-list, dialog[open], input, textarea")),
+        Boolean(
+          node.closest(".disclosure-body, .story-body, .toc-list, .passport-popover, dialog[open], input, textarea")
+        ),
     });
     lenis.on("scroll", ScrollTrigger.update);
     tickHandler = (time) => lenis.raf(time * 1000);
@@ -1052,7 +1431,7 @@ function enableHorizontalEngine(migrationApi) {
   const getDistance = () => Math.max(0, track.scrollWidth - stage.clientWidth);
 
   const ctx = gsap.context(() => {
-    // 1. 卷首开卷仪式：左右轴线舒展 + 朱印轻落 + 竖排「唐文治」逐字显墨 + 肖像版画横展
+    // 1. 卷首开卷仪式
     const coverTl = gsap.timeline({ defaults: { ease: "power3.out" } });
     coverTl
       .from(".cover-scroll-edge", { scaleY: 0, duration: 0.72, clearProps: "transform" }, 0)
@@ -1099,7 +1478,7 @@ function enableHorizontalEngine(migrationApi) {
       },
     });
 
-    // 卷首离开与回滚归位的柔和视差
+    // 卷首离开视差
     const coverPanel = document.querySelector("#cover");
     if (coverPanel) {
       const coverArtImg = coverPanel.querySelector(".cover-art img");
@@ -1141,11 +1520,30 @@ function enableHorizontalEngine(migrationApi) {
       }
     }
 
-    // 2. 幕间题记：水印逆向漂移 + 朱砂竖线实时拉伸 + 幕名横向掠入
+    // 2. 幕间题记：背景淡墨底纹慢速漂移 + 水印逆向漂移 + 朱砂竖线实时拉伸 + 幕名掠入
     document.querySelectorAll(".panel-act").forEach((actPanel) => {
+      const motif = actPanel.querySelector(".panel-motif");
       const watermark = actPanel.querySelector(".act-watermark");
       const rule = actPanel.querySelector(".act-rule");
       const titleEls = actPanel.querySelectorAll(".act-kicker, .act-title, .act-years, .act-note");
+
+      if (motif) {
+        gsap.fromTo(
+          motif,
+          { x: -24 },
+          {
+            x: 24,
+            ease: "none",
+            scrollTrigger: {
+              trigger: actPanel,
+              containerAnimation: horizontalTween,
+              start: "left right",
+              end: "right left",
+              scrub: true,
+            },
+          }
+        );
+      }
 
       if (watermark) {
         gsap.fromTo(
@@ -1208,22 +1606,22 @@ function enableHorizontalEngine(migrationApi) {
       }
     });
 
-    // 3. 章节文字与侧栏：温和可读的双向呼吸（最低保持 0.46 透明度，避免边界阅读时变虚）
+    // 3. 章节文字与互动机关温和可读入场
     panels.slice(1).forEach((panel) => {
       if (panel.classList.contains("panel-act")) return;
       const targets = panel.querySelectorAll(
-        ".chapter-head, .chapter-prose, .pull-quote, .side-column, .motto-widget, .route-widget, .quiz-column, .card-studio, .doc-column, .colophon-inner"
+        ".chapter-head, .chapter-lead, .memorial-widget, .voyage-stamps, .letter-widget, .fund-widget, .plaque-callout, .dilemma-card, .pull-quote, .story-disclosure, .motto-widget, .route-widget, .quiz-column, .card-studio, .doc-column, .colophon-inner"
       );
       if (!targets.length) return;
 
       gsap.fromTo(
         targets,
-        { opacity: 0.46, y: 12 },
+        { opacity: 0.48, y: 11 },
         {
           opacity: 1,
           y: 0,
-          duration: 0.48,
-          stagger: 0.055,
+          duration: 0.46,
+          stagger: 0.05,
           ease: "power2.out",
           overwrite: "auto",
           scrollTrigger: {
@@ -1239,7 +1637,7 @@ function enableHorizontalEngine(migrationApi) {
       );
     });
 
-    // 4. 木刻版画专属动效：横向画卷揭幕（双向可逆展开/收卷）+ 温和景深视差
+    // 4. 木刻版画横向画卷揭幕 + 景深视差
     document.querySelectorAll(".spread-figure.art-woodblock").forEach((fig) => {
       const panel = fig.closest(".panel");
       const frame = fig.querySelector(".art-frame");
@@ -1265,7 +1663,7 @@ function enableHorizontalEngine(migrationApi) {
       if (img) {
         gsap.fromTo(
           img,
-          { xPercent: -4, scale: 1.06 },
+          { xPercent: -4, scale: 1.05 },
           {
             xPercent: 4,
             scale: 1.01,
@@ -1282,7 +1680,7 @@ function enableHorizontalEngine(migrationApi) {
       }
     });
 
-    // 5. 历史档案真实老照片专属动效：微倾装裱相片轻落展台
+    // 5. 历史档案照微倾落台
     document.querySelectorAll(".archival-mount").forEach((mount) => {
       const panel = mount.closest(".panel");
       if (!panel) return;
@@ -1304,7 +1702,7 @@ function enableHorizontalEngine(migrationApi) {
       );
     });
 
-    // 6. 第八章「第一等品行」碑帖：四句随滚动依次由淡墨转为浓墨落定
+    // 6. 第八章碑帖四句依次落墨
     const monumentLines = document.querySelectorAll("#ch8 .monument-line, #ch8 .monument-turn");
     const ch8 = document.querySelector("#ch8");
     if (monumentLines.length && ch8) {
@@ -1327,7 +1725,7 @@ function enableHorizontalEngine(migrationApi) {
       );
     }
 
-    // 7. 第九章西迁江河路线：朱砂航线双向描摹 + 木刻小舟沿江实时航行
+    // 7. 第九章西迁江河路线 + 木刻小舟沿江航行
     const routePath = document.querySelector("#migration-path");
     const routeNodes = document.querySelectorAll("#migration-svg .route-node");
     const ch9 = document.querySelector("#ch9");
@@ -1372,7 +1770,7 @@ function enableHorizontalEngine(migrationApi) {
       );
     }
 
-    // 8. 卷尾官方纪录片卡片：双向错峰浮现
+    // 8. 卷尾纪录片卡片错峰浮现
     const docItems = document.querySelectorAll("#sources .doc-list li");
     const sourcesPanel = document.querySelector("#sources");
     if (docItems.length && sourcesPanel) {
@@ -1398,7 +1796,7 @@ function enableHorizontalEngine(migrationApi) {
       );
     }
 
-    // 9. 第三章、第六章史料数字计数（双向重入均触发）
+    // 9. 第三章、第六章史料数字计数
     document.querySelectorAll(".stat-strip").forEach((strip) => {
       const panel = strip.closest(".panel");
       const nums = Array.from(strip.querySelectorAll("[data-count-to]"));
@@ -1498,7 +1896,7 @@ function enableHorizontalEngine(migrationApi) {
 }
 
 // ============================================================================
-// 九、移动端 / 窄屏纵向引擎（差异化轻量动效 + 路线行舟）
+// 十、移动端 / 窄屏纵向引擎
 // ============================================================================
 
 function enableVerticalEngine(allowMotion, migrationApi) {
@@ -1510,7 +1908,6 @@ function enableVerticalEngine(allowMotion, migrationApi) {
     gsap.registerPlugin(ScrollTrigger);
 
     ctx = gsap.context(() => {
-      // 版画揭幕（纵向）
       document.querySelectorAll(".spread-figure.art-woodblock .art-frame").forEach((frame) => {
         gsap.fromTo(
           frame,
@@ -1528,7 +1925,6 @@ function enableVerticalEngine(allowMotion, migrationApi) {
         );
       });
 
-      // 第八章四句逐句落墨（纵向）
       const monumentLines = document.querySelectorAll("#ch8 .monument-line, #ch8 .monument-turn");
       const ch8 = document.querySelector("#ch8");
       if (monumentLines.length && ch8) {
@@ -1550,7 +1946,6 @@ function enableVerticalEngine(allowMotion, migrationApi) {
         );
       }
 
-      // 第九章西迁路线 + 小舟沿江（纵向）
       const routePath = document.querySelector("#migration-path");
       const ch9 = document.querySelector("#ch9");
       if (routePath && ch9 && typeof routePath.getTotalLength === "function") {
@@ -1571,20 +1966,19 @@ function enableVerticalEngine(allowMotion, migrationApi) {
         });
       }
 
-      // 其余块柔和可读入场
       panels.slice(1).forEach((panel) => {
         const targets = panel.querySelectorAll(
-          ".act-inner, .chapter-head, .chapter-prose, .pull-quote, .side-column, .motto-widget, .route-widget, .quiz-column, .card-studio, .doc-column, .colophon-inner"
+          ".act-inner, .chapter-head, .chapter-lead, .memorial-widget, .voyage-stamps, .letter-widget, .fund-widget, .plaque-callout, .dilemma-card, .pull-quote, .story-disclosure, .motto-widget, .route-widget, .quiz-column, .card-studio, .doc-column, .colophon-inner"
         );
         if (!targets.length) return;
         gsap.fromTo(
           targets,
-          { opacity: 0.45, y: 12 },
+          { opacity: 0.48, y: 11 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.45,
-            stagger: 0.05,
+            duration: 0.44,
+            stagger: 0.045,
             ease: "power2.out",
             overwrite: "auto",
             scrollTrigger: {
@@ -1634,18 +2028,23 @@ function enableVerticalEngine(allowMotion, migrationApi) {
 }
 
 // ============================================================================
-// 十、初始化入口与响应式切换
+// 十一、初始化入口与响应式切换
 // ============================================================================
 
 if (stage && track) {
   const soundApi = initSoundSystem();
-  initMottoWidget(soundApi);
-  const migrationApi = initMigrationMap(soundApi);
+  const cardApi = initCardStudio(soundApi);
+  const passportApi = initStampPassport(soundApi, cardApi);
+  initMemorialWidget(soundApi, passportApi);
+  initVoyageWidget(soundApi);
+  initMottoWidget(soundApi, passportApi);
+  initLettersAndFundWidgets(soundApi, passportApi);
+  const migrationApi = initMigrationMap(soundApi, passportApi);
+  initDilemmaWidget(soundApi, passportApi);
   initXjtuTabs(soundApi);
   const drawerApi = initTocDrawer();
   initLightbox();
-  const cardApi = initCardStudio(soundApi);
-  initQuiz(soundApi, cardApi, drawerApi);
+  initQuiz(soundApi, cardApi, passportApi, drawerApi);
   initJumpControls(drawerApi);
 
   const desktopQuery = window.matchMedia("(min-width: 960px)");
