@@ -1,7 +1,7 @@
 // 唐文治生平长卷交互与双向动效引擎：
-// 1. 桌面端由 Lenis 平滑阻尼滚动与 GSAP ScrollTrigger 同步驱动横向展卷、视差与双向可逆入场/退场动效；
-// 2. 移动端或窄屏在允许动态效果时启用纵向双向动效；开启「减少动态效果」时保持零动效安静纵向排版；
-// 3. 包含四字校训印鉴、西迁足迹双向描摹交互图、XJTU 薪火传承切换、卷目抽屉、精准同步年表尺与灯箱鉴赏。
+// 1. 桌面端由本地 Lenis + GSAP ScrollTrigger 驱动横向展卷、差异化章节动效与精准对齐年表尺；
+// 2. 移动端或窄屏提供轻量纵向动效，开启「减少动态效果」时保持零动效安静纵向排版；
+// 3. 包含默认静音古琴配乐与 Web Audio 交互音效、校训盖印、西迁水陆行舟图、XJTU 传承、8 题展卷问学与可保存朱印书签卡。
 
 const stage = document.querySelector("#scroll-stage");
 const track = document.querySelector("#scroll-track");
@@ -25,29 +25,149 @@ function swapContentWithFade(container, updateFn) {
 }
 
 // ============================================================================
-// 一、四字校训印鉴交互（1910 年，释义据 S1）
+// 一、默认静音古琴配乐（《阳关三叠》CC BY-SA 3.0）+ Web Audio 交互微音效
+// ============================================================================
+
+function initSoundSystem() {
+  const audio = document.querySelector("#bgm-audio");
+  const toggleBtn = document.querySelector("#audio-toggle");
+  const labelEl = document.querySelector("#audio-label");
+  if (!audio || !toggleBtn) {
+    return { playSeal() {}, playChime() {} };
+  }
+
+  let enabled = false;
+  let audioCtx = null;
+  let fadeRaf = 0;
+
+  function ensureCtx() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function fadeVolume(target, durationMs, onDone) {
+    if (fadeRaf) window.cancelAnimationFrame(fadeRaf);
+    const startVol = audio.volume;
+    const startTime = performance.now();
+    function step(now) {
+      const t = Math.min(1, (now - startTime) / durationMs);
+      audio.volume = Math.max(0, Math.min(1, startVol + (target - startVol) * t));
+      if (t < 1) {
+        fadeRaf = window.requestAnimationFrame(step);
+      } else {
+        fadeRaf = 0;
+        if (onDone) onDone();
+      }
+    }
+    fadeRaf = window.requestAnimationFrame(step);
+  }
+
+  function setUI(playing) {
+    toggleBtn.classList.toggle("is-playing", playing);
+    toggleBtn.setAttribute("aria-pressed", String(playing));
+    if (labelEl) labelEl.textContent = playing ? "琴音" : "听琴";
+  }
+
+  toggleBtn.addEventListener("click", () => {
+    if (!enabled) {
+      enabled = true;
+      audio.volume = 0;
+      const playPromise = audio.play();
+      setUI(true);
+      ensureCtx();
+      if (playPromise && typeof playPromise.then === "function") {
+        playPromise
+          .then(() => fadeVolume(0.32, 750))
+          .catch(() => {
+            enabled = false;
+            setUI(false);
+          });
+      } else {
+        fadeVolume(0.32, 750);
+      }
+    } else {
+      enabled = false;
+      setUI(false);
+      fadeVolume(0, 320, () => {
+        if (!enabled) audio.pause();
+      });
+    }
+  });
+
+  // 落印轻响（仅在用户开启声音时发声）
+  function playSeal() {
+    if (!enabled) return;
+    const ctx = ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(145, now);
+    osc.frequency.exponentialRampToValueAtTime(52, now + 0.085);
+    gain.gain.setValueAtTime(0.14, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.1);
+  }
+
+  // 古琴泛音提示（答对清亮五声音阶，答错轻沉单音）
+  function playChime(isCorrect) {
+    if (!enabled) return;
+    const ctx = ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const freqs = isCorrect ? [587.33, 880] : [220];
+    freqs.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now + i * 0.07);
+      gain.gain.setValueAtTime(0.001, now + i * 0.07);
+      gain.gain.linearRampToValueAtTime(isCorrect ? 0.075 : 0.06, now + i * 0.07 + 0.018);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + i * 0.07 + 0.52);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + i * 0.07);
+      osc.stop(now + i * 0.07 + 0.56);
+    });
+  }
+
+  return { playSeal, playChime };
+}
+
+// ============================================================================
+// 二、四字校训印鉴交互（1910 年，据校史文献 S1 记述）
 // ============================================================================
 
 const MOTTO_DATA = {
   qin: {
     char: "勤",
-    meaning: "「学生若不能勤，将无法生存于世。」以勤奋治学为立身之本，功课严密，日积月累。",
+    meaning: "据校史记述，先生释「勤」为：学生若不能勤，将无法生存于世。以勤奋治学为立身之本，功课严密，日积月累。",
   },
   jian: {
     char: "俭",
-    meaning: "「俭以养廉，则为立品之始基。」厉行朴素节俭，以清廉克己涵养端方人格。",
+    meaning: "据校史记述，先生释「俭」为：俭以养廉，则为立品之始基。厉行朴素节俭，以清廉克己涵养端方人格。",
   },
   jing: {
     char: "敬",
-    meaning: "「尊重客观，敬亲、敬师；今日敬学，他日敬业。」涵养敬畏之心，敬事而信，矢志不移。",
+    meaning: "据校史记述，先生释「敬」为：尊重客观，敬亲、敬师；今日敬学，他日敬业。涵养敬畏之心，敬事笃行。",
   },
   xin: {
     char: "信",
-    meaning: "「交际之道，信用为第一义，信用一失，此身难以立于社会天地之间。」立信于人，守约笃行。",
+    meaning: "据校史记述，先生释「信」为：交际之道，信用为第一义，信用一失，此身难以立于社会天地之间。",
   },
 };
 
-function initMottoWidget() {
+function initMottoWidget(soundApi) {
   const buttons = Array.from(document.querySelectorAll(".seal-btn[data-motto]"));
   const detailEl = document.querySelector("#motto-detail");
   const charEl = document.querySelector("#motto-char");
@@ -57,9 +177,16 @@ function initMottoWidget() {
   let currentKey = "qin";
 
   function selectMotto(key) {
-    if (key === currentKey) return;
     const item = MOTTO_DATA[key];
     if (!item) return;
+    const targetBtn = buttons.find((b) => b.dataset.motto === key);
+    if (targetBtn) {
+      targetBtn.classList.remove("is-stamping");
+      void targetBtn.offsetWidth;
+      targetBtn.classList.add("is-stamping");
+    }
+    soundApi.playSeal();
+    if (key === currentKey) return;
     currentKey = key;
     buttons.forEach((btn) => {
       const active = btn.dataset.motto === key;
@@ -78,7 +205,7 @@ function initMottoWidget() {
 }
 
 // ============================================================================
-// 二、1937–1938 西迁路线交互图（史实据 S11）
+// 三、1937–1938 西迁水陆交互图与沿线行舟（史实据 S11）
 // ============================================================================
 
 const MIGRATION_STOPS = {
@@ -89,13 +216,18 @@ const MIGRATION_STOPS = {
   },
   zhenjiang: {
     date: "1937.11",
-    place: "镇江转进",
-    desc: "三条木船沿江南水道离锡，经镇江转入长江，师生携书箱典籍一路西行，沿途不废诵读。",
+    place: "镇江入江",
+    desc: "三条木船沿江南水道离锡，经镇江转入长江，师生携书箱典籍一路溯江西上。",
   },
   hankou: {
     date: "1937.11–1937.12",
-    place: "汉口 · 长沙",
-    desc: "师生溯江西上经汉口南下长沙，冒着冬寒与战火护持国专师资与书卷西迁。",
+    place: "汉口转进",
+    desc: "一行人逆江而上抵汉口，冒着冬寒与战火转赴湖南，护持无锡国专师资与书卷西迁。",
+  },
+  changsha: {
+    date: "1937.12",
+    place: "长沙南下",
+    desc: "由汉口南下经长沙，沿湘江水陆兼程进入湘中腹地，沿途仍念念不忘复课。",
   },
   xiangxiang: {
     date: "1937.12.25–1938.01",
@@ -110,24 +242,54 @@ const MIGRATION_STOPS = {
   shanghai: {
     date: "1938.06.28–1938.07.10",
     place: "托校返沪",
-    desc: "年逾古稀且双目几近失明的唐文治因病辞去校长，把桂林校务托付教务主任冯振，6 月 28 日离桂、7 月 10 日抵沪，次年在上海孤岛复校。",
+    desc: "年逾古稀且双目失明的唐文治因病辞去校长，把桂林校务托付教务主任冯振，6 月 28 日离桂、7 月 10 日抵沪，次年在上海孤岛复校。",
   },
 };
 
-function initMigrationMap() {
+function initMigrationMap(soundApi) {
   const nodes = Array.from(document.querySelectorAll(".route-node[data-stop]"));
   const cardEl = document.querySelector("#route-card");
   const dateEl = document.querySelector("#route-date");
   const placeEl = document.querySelector("#route-place");
   const descEl = document.querySelector("#route-desc");
-  if (!nodes.length || !cardEl || !dateEl || !placeEl || !descEl) return;
+  const routePath = document.querySelector("#migration-path");
+  const boatEl = document.querySelector("#route-boat");
+  if (!nodes.length || !cardEl || !dateEl || !placeEl || !descEl) {
+    return { setBoatProgress() {} };
+  }
 
   let currentStop = "wuxi";
+  let userPickedStop = false;
+  const totalLen =
+    routePath && typeof routePath.getTotalLength === "function" ? routePath.getTotalLength() : 0;
+
+  function placeBoatAtRatio(ratio) {
+    if (!boatEl || !routePath || totalLen <= 0) return;
+    const clamped = Math.max(0, Math.min(1, ratio));
+    const pt = routePath.getPointAtLength(clamped * totalLen);
+    boatEl.style.opacity = "1";
+    boatEl.setAttribute("transform", `translate(${pt.x.toFixed(1)},${pt.y.toFixed(1)})`);
+  }
 
   function selectStop(key) {
-    if (key === currentStop) return;
     const info = MIGRATION_STOPS[key];
     if (!info) return;
+    userPickedStop = true;
+    soundApi.playSeal();
+
+    const targetNode = nodes.find((n) => n.dataset.stop === key);
+    if (targetNode && boatEl) {
+      const prog = Number(targetNode.dataset.progress);
+      if (prog >= 0 && totalLen > 0) {
+        placeBoatAtRatio(prog);
+      } else {
+        // 上海为返沪虚线终点
+        boatEl.style.opacity = "0.55";
+        boatEl.setAttribute("transform", "translate(360,112)");
+      }
+    }
+
+    if (key === currentStop) return;
     currentStop = key;
     nodes.forEach((n) => {
       n.classList.toggle("is-active", n.dataset.stop === key);
@@ -148,10 +310,16 @@ function initMigrationMap() {
       }
     });
   });
+
+  return {
+    setBoatProgress(progress) {
+      if (!userPickedStop) placeBoatAtRatio(progress);
+    },
+  };
 }
 
 // ============================================================================
-// 三、第十二章 XJTU 薪火传承切换模块（据西安交通大学官网 S16–S19）
+// 四、第十二章 XJTU 薪火传承切换模块（据西安交通大学官网 S16–S19）
 // ============================================================================
 
 const XJTU_TABS = {
@@ -175,7 +343,7 @@ const XJTU_TABS = {
   },
 };
 
-function initXjtuTabs() {
+function initXjtuTabs(soundApi) {
   const buttons = Array.from(document.querySelectorAll(".xjtu-tab[data-xjtu]"));
   const panelEl = document.querySelector("#xjtu-tab-panel");
   const titleEl = document.querySelector("#xjtu-panel-title");
@@ -189,6 +357,7 @@ function initXjtuTabs() {
     if (key === currentTab) return;
     const item = XJTU_TABS[key];
     if (!item) return;
+    soundApi.playSeal();
     currentTab = key;
     buttons.forEach((btn) => {
       const active = btn.dataset.xjtu === key;
@@ -209,7 +378,417 @@ function initXjtuTabs() {
 }
 
 // ============================================================================
-// 四、目录抽屉与图录放大灯箱
+// 五、互动展厅：展卷问学（8 题纯前端史料问答）+ 我的第一等朱印书签卡
+// ============================================================================
+
+const QUIZ_ITEMS = [
+  {
+    q: "1907 年 9 月刚接任上海高等实业学堂监督，唐文治当月呈文推动的首项专业改革是什么？",
+    options: [
+      "将铁道班扩充为三年制铁路专科，建起学校第一个工程专科",
+      "撤销全部工科课程，改办纯文史书院",
+      "把校园整体迁往江苏无锡办学",
+      "设立医学与农学两门专科",
+    ],
+    answer: 0,
+    chapter: "ch3",
+    chapterLabel: "第三章 · 弃官从教",
+    note: "到任当月即扩设铁路专科，次年增设电机专科，1909 年续设航海专科，奠定近代工科根基（见 S1）。",
+  },
+  {
+    q: "1910 年唐文治手订「勤、俭、敬、信」四字校训，后来演进为今日西安交通大学哪十六字校训？",
+    options: [
+      "自强不息、厚德载物、爱国奉献、追求真理",
+      "精勤求学、敦笃励志、果毅力行、忠恕任事",
+      "博学审问、慎思明辨、笃行致远、实事求是",
+      "饮水思源、爱国荣校、崇实尚德、经世致用",
+    ],
+    answer: 1,
+    chapter: "ch4",
+    chapterLabel: "第四章 · 勤俭敬信",
+    note: "四字校训于 1933 年演进为「精勤、敦笃、果毅、忠恕」，1937 年定型十六字，2005 年 4 月西安交大恢复启用（见 S17）。",
+  },
+  {
+    q: "1916 年 12 月，即将出任北京大学校长的哪位教育家来交大演讲，提出「工业为最有价值的学问」？",
+    options: ["严复", "蔡元培", "张伯苓", "梅贻琦"],
+    answer: 1,
+    chapter: "ch5",
+    chapterLabel: "第五章 · 与蔡元培的三次交往",
+    note: "蔡元培 1901 年曾任南洋公学特班总教习，1916 年 12 月 11 日来校演讲并高度评价路、电两科（见 S1、S5）。",
+  },
+  {
+    q: "1918 年筹建老图书馆预算约八万元，交通部只拨三万余元，缺口主要是怎样补足的？",
+    options: [
+      "向外国银行抵押校舍借款",
+      "削减教员半数薪水抵充工程款",
+      "唐文治发《募捐启》带头捐一千元，向师生校友与社会募得五万余元",
+      "搁置工程直至十年后才重新动工",
+    ],
+    answer: 2,
+    chapter: "ch6",
+    chapterLabel: "第六章 · 图书馆与铁路管理科",
+    note: "唐文治借二十周年校庆发动募捐并首捐一千元，不到一年募得五万余元，新馆于 1919 年 10 月落成（见 S1）。",
+  },
+  {
+    q: "1930 年交通大学第三十届毕业典礼上，唐文治认为欲成第一等学问、事业、人才，前提必先砥砺什么？",
+    options: ["第一等体魄", "第一等品行", "第一等家世", "第一等功名"],
+    answer: 1,
+    chapter: "ch8",
+    chapterLabel: "第八章 · 第一等品行",
+    note: "「欲成第一等学问、事业、人才，必先砥砺第一等品行」，至今仍是西安交大文治书院的育人理念（见 S2、S7、S18）。",
+  },
+  {
+    q: "1937 年抗战爆发后，年逾古稀且双目失明的唐文治如何保全无锡国专的办学弦歌？",
+    options: [
+      "就地停办学校，待战后重新招生",
+      "租三条木船率师生携书箱内迁，辗转湘乡铜钿湾与桂林穿山复课",
+      "将学校并入上海租界教会大学",
+      "只在无锡城内改为函授通信授课",
+    ],
+    answer: 1,
+    chapter: "ch9",
+    chapterLabel: "第九章 · 率校西迁",
+    note: "1937 年 11 月 4 日三舟离锡，经镇江、汉口、长沙抵湘乡复课，次年迁桂林穿山并增设国防地理与抗战史料课（见 S11）。",
+  },
+  {
+    q: "上海孤岛时期，日伪逼迫唐文治出任伪交大董事长并签字，他的态度是？",
+    options: [
+      "暂且挂名签字以换取校舍经费",
+      "婉辞赴任但接受敌伪资助维持国专",
+      "断然拒签「行年七八十，此字可以不签矣」，改以私塾名义办学、不拿敌伪一分钱",
+      "赴海外避居直至抗战结束",
+    ],
+    answer: 2,
+    chapter: "ch10",
+    chapterLabel: "第十章 · 沪校与气节",
+    note: "1939 年起他改称「国学专修馆」以私塾名义在沪复校，生活困窘仍坚守民族气节（见 S10、S11）。",
+  },
+  {
+    q: "2007 年西安交通大学在兴庆校区西南角成立哪座本科书院，以老校长之名续写工文并重传统？",
+    options: ["彭康书院", "文治书院", "南洋书院", "仲英书院"],
+    answer: 1,
+    chapter: "ch12",
+    chapterLabel: "第十二章 · 渭水文治",
+    note: "文治书院聚集机械、能动、人居、化工、材料、航天等工科学子 2600 余人，秉承「第一等品行」育人理念（见 S18）。",
+  },
+];
+
+const CARD_QUOTES = [
+  {
+    lines: ["欲成第一等学问、", "事业、人才，", "必先砥砺第一等品行。"],
+    cite: "1930 年交通大学毕业训词",
+  },
+  {
+    lines: ["实心实力求实学，", "实心实力务实业。"],
+    cite: "1909–1915 交通大学校歌",
+  },
+  {
+    lines: ["人生唯有廉节重，", "世界须凭骨气撑。"],
+    cite: "唐文治勉励学子联语",
+  },
+  {
+    lines: ["参天之木，必有其根；", "怀山之水，必有其源。"],
+    cite: "西安交通大学校史文脉",
+  },
+];
+
+function initCardStudio(soundApi) {
+  const canvas = document.querySelector("#seal-card-canvas");
+  const preview = document.querySelector("#seal-card-preview");
+  const sealBtns = Array.from(document.querySelectorAll("#card-seal-picker .mini-seal-btn"));
+  const quoteBtns = Array.from(document.querySelectorAll("#card-quote-picker .quote-chip"));
+  const noteInput = document.querySelector("#card-note-input");
+  const downloadBtn = document.querySelector("#card-download-btn");
+  if (!canvas || !preview) return { setQuizBadge() {}, render() {} };
+
+  const state = {
+    seal: "勤",
+    quoteIdx: 0,
+    note: "",
+    quizBadge: "饮水思源 · 一等风骨",
+  };
+
+  function render() {
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const W = canvas.width;
+    const H = canvas.height;
+    const serif = '"Noto Serif SC", "Songti SC", "STSong", serif';
+    const ui = '"PingFang SC", "Noto Sans SC", -apple-system, sans-serif';
+
+    // 暖宣纸底色
+    ctx.fillStyle = "#f5f4ed";
+    ctx.fillRect(0, 0, W, H);
+
+    // 极细双线宣纸框与角饰
+    ctx.strokeStyle = "rgba(20, 20, 19, 0.28)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(36, 36, W - 72, H - 72);
+    ctx.strokeStyle = "rgba(20, 20, 19, 0.12)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(48, 48, W - 96, H - 96);
+
+    // 顶部眉题
+    ctx.fillStyle = "#5d5a53";
+    ctx.font = `500 20px ${ui}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("唐 文 治 生 平 长 卷  ·  一 等 书 签", W / 2, 108);
+
+    // 细红短线
+    ctx.fillStyle = "#c92b2f";
+    ctx.fillRect(W / 2 - 28, 138, 56, 2.5);
+
+    // 中心朱砂方印
+    const sealSize = 216;
+    const sx = (W - sealSize) / 2;
+    const sy = 192;
+    ctx.fillStyle = "#c92b2f";
+    ctx.fillRect(sx, sy, sealSize, sealSize);
+    ctx.strokeStyle = "rgba(245, 244, 237, 0.42)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(sx + 10, sy + 10, sealSize - 20, sealSize - 20);
+
+    ctx.fillStyle = "#f5f4ed";
+    ctx.font = `600 132px ${serif}`;
+    ctx.fillText(state.seal, W / 2, sy + sealSize / 2 + 5);
+
+    // 印下副标
+    ctx.fillStyle = "#5d5a53";
+    ctx.font = `400 22px ${serif}`;
+    ctx.fillText("唐文治先生寄语", W / 2, 466);
+
+    // 选定寄语正文
+    const qObj = CARD_QUOTES[state.quoteIdx] || CARD_QUOTES[0];
+    ctx.fillStyle = "#141413";
+    ctx.font = `500 38px ${serif}`;
+    const lineH = 62;
+    const startY = 548 - ((qObj.lines.length - 2) * lineH) / 2;
+    qObj.lines.forEach((line, i) => {
+      ctx.fillText(line, W / 2, startY + i * lineH);
+    });
+
+    // 出处小注
+    ctx.fillStyle = "#5d5a53";
+    ctx.font = `400 20px ${ui}`;
+    ctx.fillText(`· ${qObj.cite} ·`, W / 2, startY + qObj.lines.length * lineH + 22);
+
+    // 自勉短句
+    const customNote = state.note.trim() || "兴庆梧桐下，自勉日新";
+    ctx.strokeStyle = "rgba(20, 20, 19, 0.14)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(116, 818);
+    ctx.lineTo(W - 116, 818);
+    ctx.stroke();
+
+    ctx.fillStyle = "#363532";
+    ctx.font = `400 26px ${serif}`;
+    ctx.fillText(`「${customNote}」`, W / 2, 872);
+
+    // 问学徽记行
+    ctx.fillStyle = "#c92b2f";
+    ctx.font = `500 20px ${ui}`;
+    ctx.fillText(state.quizBadge, W / 2, 938);
+
+    // 底部网址
+    ctx.fillStyle = "#5d5a53";
+    ctx.font = `400 18px ${ui}`;
+    ctx.fillText("wenzhi.luvch1nabest.me", W / 2, 994);
+
+    try {
+      preview.src = canvas.toDataURL("image/png");
+    } catch {
+      // canvas 导出失败时保留空态
+    }
+  }
+
+  sealBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.seal = btn.dataset.seal || "勤";
+      sealBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-checked", String(active));
+      });
+      soundApi.playSeal();
+      render();
+    });
+  });
+
+  quoteBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.quoteIdx = Number(btn.dataset.quote) || 0;
+      quoteBtns.forEach((b) => b.classList.toggle("is-active", b === btn));
+      soundApi.playSeal();
+      render();
+    });
+  });
+
+  if (noteInput) {
+    noteInput.addEventListener("input", () => {
+      state.note = noteInput.value;
+      render();
+    });
+  }
+
+  if (downloadBtn) {
+    downloadBtn.addEventListener("click", () => {
+      render();
+      soundApi.playSeal();
+      const a = document.createElement("a");
+      a.download = `tang-wenzhi-${state.seal}.png`;
+      a.href = canvas.toDataURL("image/png");
+      a.click();
+    });
+  }
+
+  render();
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(render);
+  }
+
+  return {
+    render,
+    setQuizBadge(text) {
+      state.quizBadge = text;
+      render();
+    },
+  };
+}
+
+function initQuiz(soundApi, cardApi, drawerApi) {
+  const stepEl = document.querySelector("#quiz-step");
+  const scoreEl = document.querySelector("#quiz-score");
+  const dotsEl = document.querySelector("#quiz-dots");
+  const bodyEl = document.querySelector("#quiz-body");
+  const qEl = document.querySelector("#quiz-question");
+  const optsEl = document.querySelector("#quiz-options");
+  const fbEl = document.querySelector("#quiz-feedback");
+  const verdictEl = document.querySelector("#quiz-feedback-verdict");
+  const noteEl = document.querySelector("#quiz-feedback-note");
+  const reviewBtn = document.querySelector("#quiz-review-btn");
+  const nextBtn = document.querySelector("#quiz-next-btn");
+  const summaryEl = document.querySelector("#quiz-summary");
+  const rankEl = document.querySelector("#quiz-rank");
+  const summaryTextEl = document.querySelector("#quiz-summary-text");
+  const restartBtn = document.querySelector("#quiz-restart-btn");
+  if (!stepEl || !qEl || !optsEl || !dotsEl) return;
+
+  const keys = ["A", "B", "C", "D"];
+  let current = 0;
+  let score = 0;
+  const results = new Array(QUIZ_ITEMS.length).fill(null);
+
+  function renderDots() {
+    dotsEl.innerHTML = "";
+    results.forEach((res, idx) => {
+      const span = document.createElement("span");
+      span.className = "quiz-dot";
+      if (res === true) span.classList.add("is-right");
+      else if (res === false) span.classList.add("is-wrong");
+      else if (idx === current) span.classList.add("is-current");
+      dotsEl.appendChild(span);
+    });
+  }
+
+  function showQuestion(idx) {
+    const item = QUIZ_ITEMS[idx];
+    bodyEl.hidden = false;
+    summaryEl.hidden = true;
+    fbEl.hidden = true;
+
+    stepEl.textContent = `${idx + 1} / ${QUIZ_ITEMS.length}`;
+    scoreEl.textContent = `已答对 ${score} 题`;
+    qEl.textContent = item.q;
+    optsEl.innerHTML = "";
+
+    item.options.forEach((optText, optIdx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "quiz-opt";
+      btn.innerHTML = `<span class="quiz-opt-key">${keys[optIdx]}</span><span>${optText}</span>`;
+      btn.addEventListener("click", () => handleAnswer(optIdx));
+      optsEl.appendChild(btn);
+    });
+
+    renderDots();
+  }
+
+  function handleAnswer(choiceIdx) {
+    if (results[current] !== null) return;
+    const item = QUIZ_ITEMS[current];
+    const ok = choiceIdx === item.answer;
+    results[current] = ok;
+    if (ok) score += 1;
+
+    soundApi.playChime(ok);
+
+    const optBtns = Array.from(optsEl.querySelectorAll(".quiz-opt"));
+    optBtns.forEach((btn, idx) => {
+      btn.disabled = true;
+      if (idx === item.answer) btn.classList.add("is-correct");
+      else if (idx === choiceIdx && !ok) btn.classList.add("is-wrong");
+    });
+
+    scoreEl.textContent = `已答对 ${score} 题`;
+    verdictEl.textContent = ok ? "答对了 · 史实吻合" : `再对照史料看看（应选 ${keys[item.answer]}）`;
+    verdictEl.className = `quiz-feedback-verdict ${ok ? "is-right" : "is-wrong"}`;
+    noteEl.textContent = item.note;
+    reviewBtn.textContent = `翻回${item.chapterLabel}核验 ↗`;
+    reviewBtn.dataset.reviewTarget = item.chapter;
+    nextBtn.textContent = current === QUIZ_ITEMS.length - 1 ? "查看问学结卷 →" : "下一题 →";
+    fbEl.hidden = false;
+    renderDots();
+  }
+
+  function showSummary() {
+    bodyEl.hidden = true;
+    summaryEl.hidden = false;
+    const total = QUIZ_ITEMS.length;
+    let rank = "思源问学者";
+    let desc = `本轮答对 ${score} / ${total} 题。右侧书签已为你更新题记，也可以翻回长卷各章细读史料后再测一次。`;
+    if (score === total) {
+      rank = "茹经知音 · 一等通卷";
+      desc = `全对 ${score} / ${total} 题。从太仓进士到交大十四年，再到无锡国专与兴庆文治，先生一生的脉络你已了然于胸。右侧书签已自动镌刻通关题记，欢迎保存留念。`;
+    } else if (score >= 6) {
+      rank = "尚实学人 · 勤笃兼修";
+      desc = `答对 ${score} / ${total} 题，对唐文治校长的办学理念与交大文脉把握很扎实。右侧书签已同步更新，挑一方心仪印字保存带走吧。`;
+    }
+    rankEl.textContent = rank;
+    summaryTextEl.textContent = desc;
+    cardApi.setQuizBadge(`展卷问学 · ${score}/${total} ${rank.split(" · ")[0]}`);
+  }
+
+  reviewBtn.addEventListener("click", () => {
+    const chId = reviewBtn.dataset.reviewTarget;
+    if (chId) scrollToPanel(chId, drawerApi);
+  });
+
+  nextBtn.addEventListener("click", () => {
+    if (current < QUIZ_ITEMS.length - 1) {
+      current += 1;
+      showQuestion(current);
+    } else {
+      showSummary();
+    }
+  });
+
+  if (restartBtn) {
+    restartBtn.addEventListener("click", () => {
+      current = 0;
+      score = 0;
+      results.fill(null);
+      cardApi.setQuizBadge("饮水思源 · 一等风骨");
+      showQuestion(0);
+    });
+  }
+
+  showQuestion(0);
+}
+
+// ============================================================================
+// 六、目录抽屉与图录放大灯箱
 // ============================================================================
 
 let activeController = null;
@@ -306,7 +885,7 @@ function initLightbox() {
 }
 
 // ============================================================================
-// 五、阅读状态指示、精准年表标尺与平滑跳转
+// 七、阅读状态指示、精准年表标尺与平滑跳转
 // ============================================================================
 
 let currentPanelId = "cover";
@@ -346,7 +925,6 @@ function updateChronicleRail(ratio) {
   }
 }
 
-// 按实际各刻度对应面板居中位置做分段插值，使底部红线与每个圆点分毫不差对齐
 function computeAlignedChronicleRatio(scrollX, maxX) {
   if (!stopButtons.length || maxX <= 0) return 0;
   const stopsCount = stopButtons.length;
@@ -443,10 +1021,10 @@ function initJumpControls(drawerApi) {
 }
 
 // ============================================================================
-// 六、横向长卷引擎（Lenis + GSAP ScrollTrigger，全链路双向可逆动效）
+// 八、横向长卷引擎（差异化章节动效：开卷显墨、版画揭幕、老照落台、碑帖落墨、江河行舟）
 // ============================================================================
 
-function enableHorizontalEngine() {
+function enableHorizontalEngine(migrationApi) {
   const gsap = window.gsap;
   const ScrollTrigger = window.ScrollTrigger;
   gsap.registerPlugin(ScrollTrigger);
@@ -462,7 +1040,8 @@ function enableHorizontalEngine() {
       smoothWheel: true,
       wheelMultiplier: 0.95,
       gestureOrientation: "both",
-      prevent: (node) => Boolean(node.closest(".disclosure-body, .toc-list, dialog[open]")),
+      prevent: (node) =>
+        Boolean(node.closest(".disclosure-body, .toc-list, dialog[open], input, textarea")),
     });
     lenis.on("scroll", ScrollTrigger.update);
     tickHandler = (time) => lenis.raf(time * 1000);
@@ -473,24 +1052,19 @@ function enableHorizontalEngine() {
   const getDistance = () => Math.max(0, track.scrollWidth - stage.clientWidth);
 
   const ctx = gsap.context(() => {
-    // 卷首初次开卷入场
-    gsap.from(".cover-vertical-col, .cover-meta, .cover-acts, .cover-cue", {
-      opacity: 0,
-      y: 16,
-      duration: 0.62,
-      stagger: 0.08,
-      ease: "power3.out",
-      clearProps: "opacity,transform",
-    });
-
-    gsap.from(".cover-art", {
-      opacity: 0,
-      y: 18,
-      duration: 0.72,
-      delay: 0.12,
-      ease: "power3.out",
-      clearProps: "opacity,transform",
-    });
+    // 1. 卷首开卷仪式：左右轴线舒展 + 朱印轻落 + 竖排「唐文治」逐字显墨 + 肖像版画横展
+    const coverTl = gsap.timeline({ defaults: { ease: "power3.out" } });
+    coverTl
+      .from(".cover-scroll-edge", { scaleY: 0, duration: 0.72, clearProps: "transform" }, 0)
+      .from(".cover-seal", { scale: 1.28, opacity: 0, duration: 0.45, clearProps: "opacity,transform" }, 0.06)
+      .from(".cover-char", { opacity: 0, y: -14, duration: 0.48, stagger: 0.11, clearProps: "opacity,transform" }, 0.14)
+      .from(".cover-meta, .cover-acts, .cover-cue", { opacity: 0, y: 14, duration: 0.56, stagger: 0.08, clearProps: "opacity,transform" }, 0.22)
+      .fromTo(
+        ".cover-art .art-frame",
+        { clipPath: "inset(0 0 0 18%)", opacity: 0.35 },
+        { clipPath: "inset(0 0 0 0%)", opacity: 1, duration: 0.85, clearProps: "clipPath,opacity" },
+        0.18
+      );
 
     // 主横向平移驱动
     const horizontalTween = gsap.to(track, {
@@ -525,7 +1099,7 @@ function enableHorizontalEngine() {
       },
     });
 
-    // 卷首离开与回滚归位的柔和视差（双向）
+    // 卷首离开与回滚归位的柔和视差
     const coverPanel = document.querySelector("#cover");
     if (coverPanel) {
       const coverArtImg = coverPanel.querySelector(".cover-art img");
@@ -535,8 +1109,8 @@ function enableHorizontalEngine() {
           coverArtImg,
           { xPercent: 0, scale: 1 },
           {
-            xPercent: 6,
-            scale: 1.05,
+            xPercent: 5,
+            scale: 1.04,
             ease: "none",
             scrollTrigger: {
               trigger: coverPanel,
@@ -567,18 +1141,18 @@ function enableHorizontalEngine() {
       }
     }
 
-    // 幕间题记：背景大号水印漂移 + 朱砂竖线实时双向伸缩 + 文字双向进出
+    // 2. 幕间题记：水印逆向漂移 + 朱砂竖线实时拉伸 + 幕名横向掠入
     document.querySelectorAll(".panel-act").forEach((actPanel) => {
       const watermark = actPanel.querySelector(".act-watermark");
       const rule = actPanel.querySelector(".act-rule");
-      const textEls = actPanel.querySelectorAll(".act-kicker, .act-title, .act-years, .act-note");
+      const titleEls = actPanel.querySelectorAll(".act-kicker, .act-title, .act-years, .act-note");
 
       if (watermark) {
         gsap.fromTo(
           watermark,
-          { x: 46, opacity: 0.4 },
+          { x: 52, opacity: 0.35 },
           {
-            x: -46,
+            x: -52,
             opacity: 1,
             ease: "none",
             scrollTrigger: {
@@ -603,29 +1177,29 @@ function enableHorizontalEngine() {
               trigger: actPanel,
               containerAnimation: horizontalTween,
               start: "left 88%",
-              end: "left 40%",
+              end: "left 38%",
               scrub: 0.35,
             },
           }
         );
       }
 
-      if (textEls.length) {
+      if (titleEls.length) {
         gsap.fromTo(
-          textEls,
-          { opacity: 0.08, y: 18 },
+          titleEls,
+          { opacity: 0.42, x: 24 },
           {
             opacity: 1,
-            y: 0,
-            duration: 0.52,
-            stagger: 0.07,
-            ease: "power3.out",
+            x: 0,
+            duration: 0.5,
+            stagger: 0.06,
+            ease: "power2.out",
             overwrite: "auto",
             scrollTrigger: {
               trigger: actPanel,
               containerAnimation: horizontalTween,
-              start: "left 92%",
-              end: "right 8%",
+              start: "left 94%",
+              end: "right 4%",
               toggleActions: "play reverse play reverse",
               fastScrollEnd: true,
             },
@@ -634,29 +1208,29 @@ function enableHorizontalEngine() {
       }
     });
 
-    // 各章节正文块与侧栏：双向可逆进出（往下滚与往回滚都有完整流畅动效）
+    // 3. 章节文字与侧栏：温和可读的双向呼吸（最低保持 0.46 透明度，避免边界阅读时变虚）
     panels.slice(1).forEach((panel) => {
       if (panel.classList.contains("panel-act")) return;
       const targets = panel.querySelectorAll(
-        ".chapter-head, .chapter-prose, .pull-quote, .side-column, .figure-stack, .archive-column, .motto-widget, .monument-quote-col, .route-widget, .doc-column, .colophon-inner"
+        ".chapter-head, .chapter-prose, .pull-quote, .side-column, .motto-widget, .route-widget, .quiz-column, .card-studio, .doc-column, .colophon-inner"
       );
       if (!targets.length) return;
 
       gsap.fromTo(
         targets,
-        { opacity: 0.08, y: 20 },
+        { opacity: 0.46, y: 12 },
         {
           opacity: 1,
           y: 0,
-          duration: 0.56,
-          stagger: 0.075,
-          ease: "power3.out",
+          duration: 0.48,
+          stagger: 0.055,
+          ease: "power2.out",
           overwrite: "auto",
           scrollTrigger: {
             trigger: panel,
             containerAnimation: horizontalTween,
-            start: "left 92%",
-            end: "right 8%",
+            start: "left 95%",
+            end: "right 3%",
             toggleActions: "play reverse play reverse",
             fastScrollEnd: true,
             toggleClass: "is-in-view",
@@ -665,63 +1239,59 @@ function enableHorizontalEngine() {
       );
     });
 
-    // 卷尾官方纪录片卡片：双向错峰浮现
-    const docItems = document.querySelectorAll("#sources .doc-list li");
-    const sourcesPanel = document.querySelector("#sources");
-    if (docItems.length && sourcesPanel) {
-      gsap.fromTo(
-        docItems,
-        { opacity: 0.1, x: 18 },
-        {
-          opacity: 1,
-          x: 0,
-          duration: 0.48,
-          stagger: 0.08,
-          ease: "power2.out",
-          overwrite: "auto",
-          scrollTrigger: {
-            trigger: sourcesPanel,
-            containerAnimation: horizontalTween,
-            start: "left 86%",
-            end: "right 8%",
-            toggleActions: "play reverse play reverse",
-            fastScrollEnd: true,
-          },
-        }
-      );
-    }
-
-    // 所有章节木刻版画：双向连续景深视差与温和推拉
-    document.querySelectorAll(".spread-figure.art-woodblock img").forEach((img) => {
-      const panel = img.closest(".panel");
+    // 4. 木刻版画专属动效：横向画卷揭幕（双向可逆展开/收卷）+ 温和景深视差
+    document.querySelectorAll(".spread-figure.art-woodblock").forEach((fig) => {
+      const panel = fig.closest(".panel");
+      const frame = fig.querySelector(".art-frame");
+      const img = fig.querySelector("img");
       if (!panel) return;
-      gsap.fromTo(
-        img,
-        { xPercent: -6, scale: 1.07 },
-        {
-          xPercent: 6,
-          scale: 1.03,
-          ease: "none",
-          scrollTrigger: {
-            trigger: panel,
-            containerAnimation: horizontalTween,
-            start: "left right",
-            end: "right left",
-            scrub: true,
-          },
-        }
-      );
+      if (frame) {
+        gsap.fromTo(
+          frame,
+          { clipPath: "inset(0 28% 0 0)" },
+          {
+            clipPath: "inset(0 0% 0 0)",
+            ease: "none",
+            scrollTrigger: {
+              trigger: panel,
+              containerAnimation: horizontalTween,
+              start: "left 94%",
+              end: "left 44%",
+              scrub: 0.35,
+            },
+          }
+        );
+      }
+      if (img) {
+        gsap.fromTo(
+          img,
+          { xPercent: -4, scale: 1.06 },
+          {
+            xPercent: 4,
+            scale: 1.01,
+            ease: "none",
+            scrollTrigger: {
+              trigger: panel,
+              containerAnimation: horizontalTween,
+              start: "left right",
+              end: "right left",
+              scrub: true,
+            },
+          }
+        );
+      }
     });
 
-    // 历史档案装裱相框：双向轻浮移视差
+    // 5. 历史档案真实老照片专属动效：微倾装裱相片轻落展台
     document.querySelectorAll(".archival-mount").forEach((mount) => {
       const panel = mount.closest(".panel");
       if (!panel) return;
       gsap.fromTo(
         mount,
-        { y: 14 },
+        { y: 16, rotate: -1.6 },
         {
-          y: -14,
+          y: -10,
+          rotate: 0.4,
           ease: "none",
           scrollTrigger: {
             trigger: panel,
@@ -734,29 +1304,30 @@ function enableHorizontalEngine() {
       );
     });
 
-    // 第八章「第一等品行」转折句：随滚动双向渐显推进
-    const monumentTurn = document.querySelector("#ch8 .monument-turn");
+    // 6. 第八章「第一等品行」碑帖：四句随滚动依次由淡墨转为浓墨落定
+    const monumentLines = document.querySelectorAll("#ch8 .monument-line, #ch8 .monument-turn");
     const ch8 = document.querySelector("#ch8");
-    if (monumentTurn && ch8) {
+    if (monumentLines.length && ch8) {
       gsap.fromTo(
-        monumentTurn,
-        { opacity: 0.25, x: 18 },
+        monumentLines,
+        { opacity: 0.2, x: 18 },
         {
           opacity: 1,
           x: 0,
+          stagger: 0.22,
           ease: "none",
           scrollTrigger: {
             trigger: ch8,
             containerAnimation: horizontalTween,
-            start: "left 85%",
-            end: "left 36%",
+            start: "left 90%",
+            end: "left 26%",
             scrub: 0.4,
           },
         }
       );
     }
 
-    // 第九章西迁 SVG 路线：改为连续 scrub 双向实时描摹（前进画线，回滚倒退收线）
+    // 7. 第九章西迁江河路线：朱砂航线双向描摹 + 木刻小舟沿江实时航行
     const routePath = document.querySelector("#migration-path");
     const routeNodes = document.querySelectorAll("#migration-svg .route-node");
     const ch9 = document.querySelector("#ch9");
@@ -770,27 +1341,30 @@ function enableHorizontalEngine() {
           trigger: ch9,
           containerAnimation: horizontalTween,
           start: "left 88%",
-          end: "left 24%",
+          end: "left 22%",
           scrub: 0.45,
+          onUpdate: (self) => {
+            if (migrationApi) migrationApi.setBoatProgress(self.progress);
+          },
         },
       });
     }
     if (routeNodes.length && ch9) {
       gsap.fromTo(
         routeNodes,
-        { opacity: 0.15, scale: 0.72, transformOrigin: "center center" },
+        { opacity: 0.28, scale: 0.78, transformOrigin: "center center" },
         {
           opacity: 1,
           scale: 1,
-          duration: 0.42,
-          stagger: 0.08,
+          duration: 0.4,
+          stagger: 0.065,
           ease: "back.out(1.6)",
           overwrite: "auto",
           scrollTrigger: {
             trigger: ch9,
             containerAnimation: horizontalTween,
-            start: "left 80%",
-            end: "right 12%",
+            start: "left 84%",
+            end: "right 8%",
             toggleActions: "play reverse play reverse",
             fastScrollEnd: true,
           },
@@ -798,7 +1372,33 @@ function enableHorizontalEngine() {
       );
     }
 
-    // 第三章、第六章关键史料数字：正向进入与回滚重入皆平滑计数
+    // 8. 卷尾官方纪录片卡片：双向错峰浮现
+    const docItems = document.querySelectorAll("#sources .doc-list li");
+    const sourcesPanel = document.querySelector("#sources");
+    if (docItems.length && sourcesPanel) {
+      gsap.fromTo(
+        docItems,
+        { opacity: 0.35, x: 16 },
+        {
+          opacity: 1,
+          x: 0,
+          duration: 0.44,
+          stagger: 0.07,
+          ease: "power2.out",
+          overwrite: "auto",
+          scrollTrigger: {
+            trigger: sourcesPanel,
+            containerAnimation: horizontalTween,
+            start: "left 88%",
+            end: "right 6%",
+            toggleActions: "play reverse play reverse",
+            fastScrollEnd: true,
+          },
+        }
+      );
+    }
+
+    // 9. 第三章、第六章史料数字计数（双向重入均触发）
     document.querySelectorAll(".stat-strip").forEach((strip) => {
       const panel = strip.closest(".panel");
       const nums = Array.from(strip.querySelectorAll("[data-count-to]"));
@@ -835,7 +1435,6 @@ function enableHorizontalEngine() {
     }
   }
 
-  // 键盘左右方向键章节步进翻卷
   const navOrder = [
     "cover",
     "ch1",
@@ -850,6 +1449,7 @@ function enableHorizontalEngine() {
     "ch10",
     "ch11",
     "ch12",
+    "quiz",
     "sources",
   ];
   function onKeyDown(event) {
@@ -898,10 +1498,10 @@ function enableHorizontalEngine() {
 }
 
 // ============================================================================
-// 七、移动端 / 窄屏纵向引擎（允许动态效果时同样提供双向滚动动效）
+// 九、移动端 / 窄屏纵向引擎（差异化轻量动效 + 路线行舟）
 // ============================================================================
 
-function enableVerticalEngine(allowMotion) {
+function enableVerticalEngine(allowMotion, migrationApi) {
   let ctx = null;
 
   if (allowMotion && window.gsap && window.ScrollTrigger) {
@@ -910,33 +1510,47 @@ function enableVerticalEngine(allowMotion) {
     gsap.registerPlugin(ScrollTrigger);
 
     ctx = gsap.context(() => {
-      panels.slice(1).forEach((panel) => {
-        const targets = panel.querySelectorAll(
-          ".act-inner, .chapter-head, .chapter-prose, .pull-quote, .side-column, .figure-stack, .archive-column, .motto-widget, .monument-quote-col, .route-widget, .doc-column, .colophon-inner"
-        );
-        if (!targets.length) return;
+      // 版画揭幕（纵向）
+      document.querySelectorAll(".spread-figure.art-woodblock .art-frame").forEach((frame) => {
         gsap.fromTo(
-          targets,
-          { opacity: 0.1, y: 18 },
+          frame,
+          { clipPath: "inset(0 20% 0 0)" },
           {
-            opacity: 1,
-            y: 0,
-            duration: 0.5,
-            stagger: 0.06,
-            ease: "power2.out",
-            overwrite: "auto",
+            clipPath: "inset(0 0% 0 0)",
+            ease: "none",
             scrollTrigger: {
-              trigger: panel,
+              trigger: frame,
               start: "top 86%",
-              end: "bottom 12%",
-              toggleActions: "play reverse play reverse",
-              fastScrollEnd: true,
-              toggleClass: "is-in-view",
+              end: "top 46%",
+              scrub: 0.35,
             },
           }
         );
       });
 
+      // 第八章四句逐句落墨（纵向）
+      const monumentLines = document.querySelectorAll("#ch8 .monument-line, #ch8 .monument-turn");
+      const ch8 = document.querySelector("#ch8");
+      if (monumentLines.length && ch8) {
+        gsap.fromTo(
+          monumentLines,
+          { opacity: 0.25, x: 12 },
+          {
+            opacity: 1,
+            x: 0,
+            stagger: 0.18,
+            ease: "none",
+            scrollTrigger: {
+              trigger: ch8,
+              start: "top 76%",
+              end: "center 42%",
+              scrub: 0.35,
+            },
+          }
+        );
+      }
+
+      // 第九章西迁路线 + 小舟沿江（纵向）
       const routePath = document.querySelector("#migration-path");
       const ch9 = document.querySelector("#ch9");
       if (routePath && ch9 && typeof routePath.getTotalLength === "function") {
@@ -947,12 +1561,43 @@ function enableVerticalEngine(allowMotion) {
           ease: "none",
           scrollTrigger: {
             trigger: ch9,
-            start: "top 75%",
-            end: "center 40%",
+            start: "top 72%",
+            end: "bottom 56%",
             scrub: 0.4,
+            onUpdate: (self) => {
+              if (migrationApi) migrationApi.setBoatProgress(self.progress);
+            },
           },
         });
       }
+
+      // 其余块柔和可读入场
+      panels.slice(1).forEach((panel) => {
+        const targets = panel.querySelectorAll(
+          ".act-inner, .chapter-head, .chapter-prose, .pull-quote, .side-column, .motto-widget, .route-widget, .quiz-column, .card-studio, .doc-column, .colophon-inner"
+        );
+        if (!targets.length) return;
+        gsap.fromTo(
+          targets,
+          { opacity: 0.45, y: 12 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.45,
+            stagger: 0.05,
+            ease: "power2.out",
+            overwrite: "auto",
+            scrollTrigger: {
+              trigger: panel,
+              start: "top 88%",
+              end: "bottom 10%",
+              toggleActions: "play reverse play reverse",
+              fastScrollEnd: true,
+              toggleClass: "is-in-view",
+            },
+          }
+        );
+      });
     }, stage);
   }
 
@@ -989,15 +1634,18 @@ function enableVerticalEngine(allowMotion) {
 }
 
 // ============================================================================
-// 八、初始化入口与响应式切换
+// 十、初始化入口与响应式切换
 // ============================================================================
 
 if (stage && track) {
-  initMottoWidget();
-  initMigrationMap();
-  initXjtuTabs();
+  const soundApi = initSoundSystem();
+  initMottoWidget(soundApi);
+  const migrationApi = initMigrationMap(soundApi);
+  initXjtuTabs(soundApi);
   const drawerApi = initTocDrawer();
   initLightbox();
+  const cardApi = initCardStudio(soundApi);
+  initQuiz(soundApi, cardApi, drawerApi);
   initJumpControls(drawerApi);
 
   const desktopQuery = window.matchMedia("(min-width: 960px)");
@@ -1026,8 +1674,8 @@ if (stage && track) {
 
     mode = targetMode;
     activeController = wantHorizontal
-      ? enableHorizontalEngine()
-      : enableVerticalEngine(allowMotion);
+      ? enableHorizontalEngine(migrationApi)
+      : enableVerticalEngine(allowMotion, migrationApi);
   }
 
   setup();

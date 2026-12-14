@@ -4,19 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>唐文治 · 交通大学老校长生平长卷</title>
-  <meta name="description" content="交通大学老校长唐文治（1865–1954）生平数字长卷：从晚清万言上书、出洋考察，到执掌交通大学前身十四年，再到晚年主持无锡国专三十年，以及今日西安交通大学文治书院与十六字校训的薪火延续。">
+  <meta name="description" content="交通大学老校长唐文治（1865–1954）生平互动数字长卷：从晚清万言上书、出洋考察，到执掌交通大学前身十四年，再到晚年主持无锡国专三十年，以及今日西安交通大学文治书院与十六字校训的薪火延续。">
   <meta name="theme-color" content="#f5f4ed">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Noto+Serif+SC:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.css">
+  <link rel="stylesheet" href="assets/vendor/lenis.css">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <a class="skip-link" href="#scroll-stage">跳至长卷正文</a>
+  <audio id="bgm-audio" src="assets/audio/yangguan-sandie.mp3" loop preload="none"></audio>
 
   <header class="topbar" id="topbar">
     <div class="topbar-left">
@@ -33,6 +31,13 @@
         <span class="readout-sep" aria-hidden="true">·</span>
         <span class="readout-title" id="readout-title">生平长卷</span>
       </p>
+      <button class="topbar-btn audio-toggle" id="audio-toggle" type="button" aria-pressed="false" aria-label="开启或关闭古琴配乐《阳关三叠》" title="古琴独奏《阳关三叠》（默认静音，点击开启）">
+        <span class="sound-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="topbar-btn-label" id="audio-label">听琴</span>
+      </button>
+      <button class="topbar-btn topbar-quiz-btn" type="button" data-jump="quiz" aria-label="跳至展卷问学与一等书签互动">
+        <span>问学</span>
+      </button>
       <button class="toc-toggle" id="toc-toggle" type="button" aria-expanded="false" aria-controls="toc-drawer">
         <span>卷目</span>
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -48,8 +53,8 @@
     <div class="toc-sheet" role="dialog" aria-modal="true" aria-labelledby="toc-heading">
       <div class="toc-head">
         <div>
-          <p class="kicker">长卷索引 · 西安交大校史人物</p>
-          <h2 id="toc-heading">四幕十二章</h2>
+          <p class="kicker">长卷索引 · 饮水思源</p>
+          <h2 id="toc-heading">四幕十二章与问学</h2>
         </div>
         <button class="icon-close" type="button" data-toc-close aria-label="关闭目录">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -73,7 +78,7 @@
         <div class="toc-group">
           <p class="toc-group-label">卷中 · 执掌交大</p>
           <button type="button" class="toc-item" data-jump="ch3"><span class="toc-year font-numeral">1907</span><span class="toc-name">三 · 弃官从教</span></button>
-          <button type="button" class="toc-item" data-jump="ch4"><span class="toc-year font-numeral">1910</span><span class="toc-name">四 · 勤俭敬信</span></button>
+          <button type="button" class="toc-item" data-jump="ch4"><span class="toc-year font-numeral">1909–1916</span><span class="toc-name">四 · 勤俭敬信</span></button>
           <button type="button" class="toc-item" data-jump="ch5"><span class="toc-year font-numeral">1916–1917</span><span class="toc-name">五 · 与蔡元培的三次交往</span></button>
           <button type="button" class="toc-item" data-jump="ch6"><span class="toc-year font-numeral">1918–1919</span><span class="toc-name">六 · 图书馆与铁路管理科</span></button>
         </div>
@@ -87,7 +92,8 @@
         </div>
         <div class="toc-group">
           <p class="toc-group-label">尾声 · 思源文治</p>
-          <button type="button" class="toc-item" data-jump="ch12"><span class="toc-year font-numeral">1956–今</span><span class="toc-name">十二 · 渭水文治（XJTU）</span></button>
+          <button type="button" class="toc-item" data-jump="ch12"><span class="toc-year">1956 至今</span><span class="toc-name">十二 · 渭水文治（XJTU）</span></button>
+          <button type="button" class="toc-item" data-jump="quiz"><span class="toc-year">互动</span><span class="toc-name">展卷问学与一等书签</span></button>
           <button type="button" class="toc-item" data-jump="sources"><span class="toc-year">典藏</span><span class="toc-name">官方纪录片与史料出处</span></button>
         </div>
       </nav>
@@ -101,15 +107,17 @@
 
         <!-- 卷首 -->
         <article class="panel panel-cover" id="cover" data-act="卷首" data-label="生平长卷" data-year="卷首">
+          <div class="cover-scroll-edge cover-scroll-edge--left" aria-hidden="true"></div>
+          <div class="cover-scroll-edge cover-scroll-edge--right" aria-hidden="true"></div>
           <div class="cover-grid">
             <div class="cover-text">
               <div class="cover-title-lockup">
                 <div class="cover-vertical-col">
                   <img class="cover-seal" src="assets/favicon.svg" alt="齿轮与展卷经书徽记" width="38" height="38">
-                  <h1 class="cover-title">唐文治</h1>
+                  <h1 class="cover-title" aria-label="唐文治"><span class="cover-char">唐</span><span class="cover-char">文</span><span class="cover-char">治</span></h1>
                 </div>
                 <div class="cover-meta">
-                  <p class="kicker">西安交通大学校史人物志 · 饮水思源</p>
+                  <p class="kicker">唐文治先生主题数字长卷 · 饮水思源</p>
                   <p class="cover-subtitle">一等品行，百年文脉</p>
                   <p class="cover-years font-numeral">1865–1954</p>
                   <p class="cover-lead">字颖侯，号蔚芝，晚号茹经，江苏太仓人。由清末进士、农工商部尚书转身杏坛，执掌交通大学前身十四年，以「求实学、务实业」奠定近代高等工程教育根基；晚年双目失明，仍主持无锡国学专修学校三十年。今天，西安交通大学的十六字校训与兴庆校区的文治书院，仍在延续这位老校长的育人薪火。</p>
@@ -135,23 +143,26 @@
                 <button type="button" class="act-pill act-pill--xjtu" data-jump="ch12">
                   <span class="act-pill-no">尾声 · XJTU</span>
                   <span class="act-pill-name">思源文治</span>
-                  <span class="act-pill-span font-numeral">1956–今</span>
+                  <span class="act-pill-span">1956 至今</span>
                 </button>
               </div>
 
               <div class="cover-cue">
                 <span class="cue-line" aria-hidden="true"></span>
                 <span class="cue-text">向下滚动<span class="desktop-only">或按左右方向键</span>自由翻卷</span>
-                <button type="button" class="cue-btn" data-jump="ch1">开始展卷 →</button>
+                <div class="cue-actions">
+                  <button type="button" class="cue-btn cue-btn--ghost" data-jump="quiz">问学自测</button>
+                  <button type="button" class="cue-btn" data-jump="ch1">开始展卷 →</button>
+                </div>
               </div>
             </div>
 
-            <figure class="cover-art art-woodblock" data-lightbox-src="assets/art-cover-scroll.webp" data-lightbox-caption="《长衫执卷》（AI 木刻版画艺术创作）：致敬唐文治在南洋公学红砖拱廊间手不释卷、工文兼修的学人风度。">
+            <figure class="cover-art art-woodblock" data-lightbox-src="assets/art-cover-scroll.webp" data-lightbox-caption="《苍松执卷》（AI 木刻版画艺术创作）：参照 1947 年交大「文治堂」奠基留影中的老校长风貌创作，致敬唐文治工文兼修、一生执卷的学人风骨。">
               <div class="art-frame">
-                <img src="assets/art-cover-scroll.webp" alt="民国黑白朱砂木刻版画意象：长衫学人手执古籍立于苍松与红砖拱廊之前" width="864" height="1152" fetchpriority="high" decoding="async">
+                <img src="assets/art-cover-scroll.webp" alt="民国黑白朱砂木刻版画意象：戴瓜皮帽、着马褂长衫的晚年唐文治手执线装古籍，背景为苍松与交大古典拱廊" width="864" height="1152" fetchpriority="high" decoding="async">
               </div>
               <figcaption class="art-caption">
-                <span>苍松拱廊与执卷学人</span>
+                <span>苍松拱廊与执卷先生</span>
                 <span class="caption-zoom">放大细览</span>
               </figcaption>
             </figure>
@@ -182,7 +193,7 @@
                 </h2>
               </div>
               <div class="chapter-prose">
-                <p>1865 年 12 月 3 日，唐文治生于江苏太仓一户清寒儒生之家。六岁开蒙读《孝经》《论语》《孟子》，十七岁师从太仓理学名家王紫翔，常听老师叮嘱「学作文先从立品始」。十八岁中举人后，他赴江阴南菁书院研治经学，1892 年考中进士，进入户部江西司任主事。</p>
+                <p>1865 年 12 月 3 日，唐文治生于江苏太仓一户清寒儒生之家。六岁开蒙读《孝经》《论语》《孟子》，十七岁师从太仓理学名家王紫翔，常听老师叮嘱「学作文先从立品始」。十八岁中举人后，他赴江阴南菁书院研治经学，1892 年二十七岁考中进士，进入户部江西司任主事。</p>
                 <p>甲午战败的消息震动朝野。唐文治写下万余字的《请挽大局以维国运折》上呈清廷，提出「正人心」「务刚断」「奖气节」「正官常」「拔真才」「改武科」「联邦交」「塞漏卮」八项主张，直指时弊，在京中士大夫间流传一时。</p>
                 <p>1898 年他任总理衙门章京，1903 年起历任商部右丞、左丞、左侍郎，主持颁行铁路简明章程并筹设各地商会，1906 年署理农工商部尚书。在官场十余年，他一直认为今日读书人不可不学西法，但也反对将四书六经一概抛弃，主张义理与西法并行不悖。</p>
               </div>
@@ -247,7 +258,7 @@
             <p class="act-kicker">卷中</p>
             <h2 class="act-title">执掌交大</h2>
             <p class="act-years font-numeral">1907–1920</p>
-            <p class="act-note">十四年住校办校，首创铁路、电机、航海与铁路管理四科，把「求实学、务实业」与「工文并重」刻进了百年交大的底色。</p>
+            <p class="act-note">十四年住校办校，首创铁路、电机、航海三工科与铁路管理科，把「求实学、务实业」与「工文并重」刻进了百年交大的底色。</p>
           </div>
         </article>
 
@@ -271,11 +282,11 @@
                 </div>
                 <div class="stat-cell">
                   <span class="stat-num font-numeral" data-count-to="3">3</span>
-                  <span class="stat-unit">大工程专科首创</span>
+                  <span class="stat-unit">大工程专科（路·电·航）</span>
                 </div>
                 <div class="stat-cell">
                   <span class="stat-num font-numeral" data-count-to="211">211</span>
-                  <span class="stat-unit">名毕业生赴欧美深造</span>
+                  <span class="stat-unit">名留学生（不完全统计）</span>
                 </div>
               </div>
             </div>
@@ -289,7 +300,7 @@
               </div>
               <div class="chapter-prose">
                 <p>1906 年 12 月，母亲病逝，唐文治回乡丁忧，从此告别官场。次年 9 月，应邮传部尚书之邀，他出任邮传部上海高等实业学堂（交通大学前身）监督即校长，一干就是十四年，直到 1920 年冬离校。他是 1949 年前交大任期最长、也是第一位住校办公的校长。</p>
-                <p>刚到任那个月，他就呈文把铁道班扩为三年制铁路专科，建起学校第一个工程专科；1908 年又开办电机专科，1909 年续设航海专科。他写信请詹天佑帮忙延揽路科教员，聘来美籍教授谢尔顿、万特克主持系科，十四年间还送出 211 名毕业生留学欧美，许多人学成后回到母校挑起大梁。</p>
+                <p>刚到任那个月，他就呈文把铁道班扩为三年制铁路专科，建起学校第一个工程专科；1908 年又开办电机专科，1909 年续设航海专科。他商请詹天佑参酌路科课程，聘来美籍教授谢尔顿、万特克主持系科，据不完全统计，十四年间还派遣 211 名毕业生留学欧美，许多人学成后回到母校挑起大梁。</p>
                 <p>秉持「求实学、务实业」，他在校内建起金工厂、木工厂、电机实验室和铁道测量仪器室。1909 年，他带土木科高年级学生走出校门实地测量、铺设路轨，开了近代高校实践教学的先河。</p>
               </div>
               <blockquote class="pull-quote">
@@ -308,14 +319,14 @@
               <div class="chapter-head">
                 <span class="chapter-no">卷中 · 四</span>
                 <h2 class="chapter-heading">
-                  <span class="chapter-year font-numeral">1910</span>
+                  <span class="chapter-year font-numeral">1909–1916</span>
                   <span class="chapter-title">勤俭敬信</span>
                 </h2>
               </div>
               <div class="chapter-prose">
-                <p>1909 至 1910 年间，唐文治为学校定下绣有醒狮屹立地球的校旗、谱写校歌，并亲订「勤、俭、敬、信」四字校训。1915 年的新校歌《壮哉我校旗》里，「实心实力求实学、实心实力务实业」成为一代代交大人熟稔的旋律。</p>
-                <p>1909 年起，学校专设「国文科」。每逢周日，他亲自与国文科长一起给全校学生讲经史，十四年从未中断；后来眼疾加重看不清书页，他就凭记忆背诵课文讲析，还自己出钱买奖品办起秋季国文竞赛。他也看重体育，每逢足球大赛总要亲临「誓师」「庆功」「雪耻」，沪上因此称赞本校「中学好、科学好、体育好」。</p>
-                <p>辛亥革命时经费一度断绝，他带头减掉自己一半薪水，四处奔走求得上海军政府拨款「协助银一万两」，让学校「并未一日辍学」。1916 年清华庚款留美考试全国只录 10 人，交大学生占了 5 名。</p>
+                <p>1909 至 1910 年间，唐文治为学校定下绣有醒狮屹立地球的校旗、谱写校歌，并亲订「勤、俭、敬、信」四字校训。校歌里「实心实力求实学、实心实力务实业」的唱词，成为一代代交大人熟稔的旋律。</p>
+                <p>1909 年起，学校专设「国文科」。每逢周日，他亲自与国文科长一起给全校学生讲经史，十四年从未中断；后来目疾日重、几近失明，他就凭记忆背诵课文讲析，还自己出钱买奖品办起秋季国文竞赛。他也看重体育，每逢足球大赛总要亲临「誓师」「庆功」「雪耻」，沪上因此称赞本校「中学好、科学好、体育好」。</p>
+                <p>辛亥革命时经费一度断绝，他带头减掉自己一半薪水，四处奔走求得上海军政府拨款「协助银一万两」，让学校「并未一日辍学」。1916 年清华庚款留美考试全国录取 10 人，交大学生考中 5 人。</p>
               </div>
               <blockquote class="pull-quote">
                 <p>「严定章程，以道德端其模范，以法律束其身心。」</p>
@@ -324,7 +335,7 @@
             </div>
 
             <aside class="motto-widget" aria-label="四字校训印鉴释义">
-              <p class="side-label">四字校训 · 点击方印查看原释</p>
+              <p class="side-label">四字校训 · 点击方印落章查看释义</p>
               <div class="seal-grid" role="tablist" aria-label="勤俭敬信校训切换">
                 <button type="button" class="seal-btn is-active" role="tab" aria-selected="true" data-motto="qin">勤</button>
                 <button type="button" class="seal-btn" role="tab" aria-selected="false" data-motto="jian">俭</button>
@@ -333,8 +344,8 @@
               </div>
               <div class="motto-detail" id="motto-detail" aria-live="polite">
                 <p class="motto-char" id="motto-char">勤</p>
-                <p class="motto-meaning" id="motto-meaning">「学生若不能勤，将无法生存于世。」以勤奋治学为立身之本，功课严密，日积月累。</p>
-                <p class="motto-cite">释义据校史文献 <a href="#src-s1" data-source="src-s1">S1</a></p>
+                <p class="motto-meaning" id="motto-meaning">据校史记述，先生释「勤」为：学生若不能勤，将无法生存于世。以勤奋治学为立身之本，功课严密，日积月累。</p>
+                <p class="motto-cite">释义据校史文献 <a href="#src-s1" data-source="src-s1">S1</a> 记述</p>
               </div>
               <div class="motto-lineage">
                 <p class="lineage-tag">校训源流 · XJTU 承续</p>
@@ -402,7 +413,7 @@
                 </h2>
               </div>
               <div class="chapter-prose">
-                <p>1918 年，学校正式增设铁路管理科，首届招收 38 名学生，率先把工程教育与运输管理结合起来。这前后，土木和电机两科的教材直接从美国麻省理工学院、哈佛大学等校购入，全英文授课，教学标准直追欧美一流工科。</p>
+                <p>1918 年，学校在三大工程专科之外正式增设铁路管理科，首届招收 38 名学生，率先把工程教育与运输管理结合起来。这前后，土木和电机两科的教材直接从美国麻省理工学院、哈佛大学等校购入，全英文授课，教学标准直追欧美一流工科。</p>
                 <p>从 1896 年创校算起，校园里一直缺一座像样的图书馆。建楼预算约需八万元，交通部只拨出三万余元。唐文治借二十周年校庆发出《募捐启》，自己先捐出一千元，不到一年就在师生、校友与社会各界间募得五万余元。新馆于 1918 年 2 月动工，1919 年 10 月落成，次年 3 月正式开馆，初建即藏中文书三万一千三百余册、西文书三千六百余册。</p>
               </div>
               <blockquote class="pull-quote">
@@ -423,8 +434,8 @@
               </figure>
               <div class="stat-strip" aria-label="1919 年老图书馆史料数字">
                 <div class="stat-cell">
-                  <span class="stat-num font-numeral" data-count-to="8" data-count-suffix="万+">8万+</span>
-                  <span class="stat-unit">建楼募资（元）</span>
+                  <span class="stat-num font-numeral" data-count-to="5" data-count-suffix="万+">5万+</span>
+                  <span class="stat-unit">师生校友募捐（元）</span>
                 </div>
                 <div class="stat-cell">
                   <span class="stat-num font-numeral" data-count-to="31300" data-count-suffix="+" data-count-comma="true">31,300+</span>
@@ -464,7 +475,7 @@
               </div>
               <div class="chapter-prose">
                 <p>1920 年，因眼疾日重、老父年迈加之学潮风波，唐文治多次请辞，11 月终于卸任回到无锡。他说「讲学家居」本是自己的「平生之志」。同年 5 月起，他还应乡贤高阳所托出任私立无锡中学校长，义务兼管十年，分文不取。</p>
-                <p>这年 12 月，曾任陇海铁路局局长的施肇曾出资筹办无锡国学专修馆，投入开办费八千元、常年经费每年一万元，敦请唐文治担任馆长。学校在无锡、上海、南京三地招生，报名者近千人，最终只录正额 24 名、备取 6 名，于 1921 年 2 月 27 日开馆授课。当时他双目已经失明，仍坚持编定读本并走进课堂，由秘书代读原文，他逐段细讲。</p>
+                <p>这年 12 月，曾任陇海铁路局局长的施肇曾出资筹办无锡国学专修馆，投入开办费八千元、常年经费每年一万元，敦请唐文治担任馆长。学校在无锡、上海、南京三地招生，报名者近千人，最终只录正额 24 名、备取 6 名，于 1921 年 2 月 27 日开馆授课。此时他双目已经失明，仍坚持编定读本并走进课堂，由秘书代读原文，他逐段细讲。</p>
                 <p>他把「正人心、救民命」定为讲学宗旨，请来陈衍、钱基博、顾实、冯振等名家执教。学校后于 1927 年改称无锡国学专门学院，1930 年 1 月定名私立无锡国学专修学校，三十年间先后走出约一千七八百名学生。</p>
               </div>
               <blockquote class="pull-quote">
@@ -477,21 +488,26 @@
               <dl class="mini-timeline">
                 <div><dt class="font-numeral">1920.05</dt><dd>兼任私立无锡中学校长，义务十年不支薪</dd></div>
                 <div><dt class="font-numeral">1921.02</dt><dd>无锡国学专修馆正式开馆，双目失明亲授经史</dd></div>
-                <div><dt class="font-numeral">名家弟子</dt><dd>造就唐兰、吴其昌、王蘧常、钱仲联等国学名家</dd></div>
-                <div><dt class="font-numeral">1700–1800</dt><dd>三十年办学累计培养学子总数</dd></div>
+                <div><dt>名家弟子</dt><dd>造就唐兰、吴其昌、王蘧常、钱仲联等国学名家</dd></div>
+                <div><dt class="font-numeral">1700–1800</dt><dd>三十年办学累计培养学子总数（S8）</dd></div>
               </dl>
               <p class="source-refs">史料：<a href="#src-s1" data-source="src-s1">S1</a>、<a href="#src-s8" data-source="src-s8">S8</a>、<a href="#src-s9" data-source="src-s9">S9</a>、<a href="#src-s11" data-source="src-s11">S11</a>、<a href="#src-s12" data-source="src-s12">S12</a>、<a href="#src-s14" data-source="src-s14">S14</a></p>
             </aside>
           </div>
         </article>
 
-        <!-- 第八章：全卷高潮 巨幅碑帖引文开本 -->
+        <!-- 第八章：全卷高潮 巨幅碑帖逐句落墨 -->
         <article class="panel panel-monument" id="ch8" data-act="卷下" data-label="八 · 第一等品行" data-year="1930">
           <div class="monument-grid">
             <div class="monument-quote-col">
               <p class="monument-kicker">1930 年交通大学第三十届毕业训词</p>
               <blockquote class="monument-quote">
-                <p>须知吾人欲成学问，当为第一等学问；欲成事业，当为第一等事业；欲成人才，当为第一等人才。<span class="monument-turn">而欲成第一等学问、事业、<span class="nowrap">人才，</span>必先砥砺第一等品行。</span></p>
+                <p>
+                  <span class="monument-line">须知吾人欲成学问，当为第一等学问；</span>
+                  <span class="monument-line">欲成事业，当为第一等事业；</span>
+                  <span class="monument-line">欲成人才，当为第一等人才。</span>
+                  <span class="monument-turn">而欲成第一等学问、事业、<span class="nowrap">人才，</span>必先砥砺第一等品行。</span>
+                </p>
               </blockquote>
               <div class="monument-sign">
                 <img class="mini-seal" src="assets/favicon.svg" alt="" width="20" height="20">
@@ -516,11 +532,11 @@
           </div>
         </article>
 
-        <!-- 第九章：率校西迁 + 双向可逆 SVG 西迁路线图 -->
+        <!-- 第九章：率校西迁 + 江河水系与沿线行舟 SVG 路线图 -->
         <article class="panel panel-migration" id="ch9" data-act="卷下" data-label="九 · 率校西迁" data-year="1937">
           <div class="migration-grid">
             <div class="migration-left">
-              <figure class="spread-figure art-woodblock art-woodblock--wide" data-lightbox-src="assets/art-migration-1937.webp" data-lightbox-caption="《烽火三舟》（AI 木刻版画艺术创作）：表现 1937 年 11 月七十三岁且双目几近失明的唐文治租三条木船率无锡国专师生携书西迁之景。">
+              <figure class="spread-figure art-woodblock art-woodblock--wide" data-lightbox-src="assets/art-migration-1937.webp" data-lightbox-caption="《烽火三舟》（AI 木刻版画艺术创作）：表现 1937 年 11 月年逾古稀且双目失明的唐文治租三条木船率无锡国专师生携书西迁之景。">
                 <div class="art-frame">
                   <img src="assets/art-migration-1937.webp" alt="黑白朱砂木刻版画：深秋江南水面三条乌篷木船载着长衫师生与书箱西行，船头挂着一盏朱红提灯" width="1376" height="768" decoding="async">
                 </div>
@@ -537,52 +553,79 @@
                 </h2>
               </div>
               <div class="chapter-prose chapter-prose--compact">
-                <p>1937 年全面抗战爆发，七十三岁、双目几近失明的唐文治不肯停课，亲自带着无锡国专师生向内地撤离。10 月先避到无锡城南许巷继续上课；11 月 4 日，师生和家属租下三条木船离开无锡，一路经镇江、汉口、长沙，12 月 25 日抵达湖南湘乡铜钿湾租屋复课。</p>
-                <p>1938 年 1 月，时局愈发紧张，校内有人提议暂时解散，他硬是顶住压力把学校维系下来。2 月应广西省政府之邀迁至桂林，3 月搬进穿山校舍复课，还增设了国防地理和抗战史料课。到 6 月他因病实在经不住长途流离，把桂林校务托付给教务主任冯振，自己动身返沪。</p>
+                <p>1937 年全面抗战爆发，年逾古稀、双目失明的唐文治不肯停课，亲自带着无锡国专师生向内地撤离。10 月先避到无锡城南许巷继续上课；11 月 4 日，师生和家属租下三条木船离开无锡，一路经镇江、汉口、长沙，12 月 25 日抵达湖南湘乡铜钿湾租屋复课。</p>
+                <p>1938 年 1 月，时局愈发紧张，校内有人提议暂时解散，他顶住压力把学校维系下来。2 月应广西省政府之邀迁至桂林，3 月搬进穿山校舍复课，增设了国防地理和抗战史料课。到 6 月他因病实在经不住长途流离，把桂林校务托付给教务主任冯振，自己动身返沪。</p>
               </div>
               <p class="source-refs">史料：<a href="#src-s1" data-source="src-s1">S1</a>、<a href="#src-s11" data-source="src-s11">S11</a>、<a href="#src-s13" data-source="src-s13">S13</a></p>
             </div>
 
             <aside class="route-widget" aria-label="1937–1938 无锡国专西迁路线图">
               <div class="route-head">
-                <p class="side-label">1937–1938 西迁路线 · 点击节点查看经过</p>
+                <p class="side-label">1937–1938 西迁水陆图 · 点击站点查看经过</p>
               </div>
               <div class="route-map-wrap">
-                <svg class="route-svg" id="migration-svg" viewBox="0 0 380 270" role="img" aria-label="无锡经镇江、汉口、长沙、湘乡至桂林，后唐文治返沪示意图">
-                  <path d="M22 108 C88 102, 148 118, 224 108 C286 98, 326 92, 360 88" fill="none" stroke="rgba(20,20,19,0.09)" stroke-width="1" stroke-dasharray="3 4"/>
-                  <path d="M54 226 Q86 196 122 214 T192 204" fill="none" stroke="rgba(20,20,19,0.07)" stroke-width="1"/>
-                  <path class="route-return" d="M74 218 C168 232, 272 190, 344 106" fill="none" stroke="rgba(20,20,19,0.28)" stroke-width="1.2" stroke-dasharray="4 4"/>
-                  <path class="route-path" id="migration-path" d="M318 92 L286 84 L208 108 L174 150 L142 164 L74 218" fill="none" stroke="#c92b2f" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                <svg class="route-svg" id="migration-svg" viewBox="0 0 400 280" role="img" aria-label="无锡经镇江、汉口、长沙、湘乡铜钿湾至桂林穿山，后唐文治返沪示意图">
+                  <!-- 淡墨水系轮廓：长江、洞庭湖与湘江、漓江、东海海岸线 -->
+                  <path d="M18 116 C64 110, 114 128, 168 116 C206 108, 250 100, 294 86 C324 78, 350 82, 386 92" fill="none" stroke="rgba(20,20,19,0.12)" stroke-width="2.2" stroke-linecap="round"/>
+                  <path d="M192 126 C182 146, 174 168, 162 194 C156 206, 146 218, 134 226" fill="none" stroke="rgba(20,20,19,0.09)" stroke-width="1.5" stroke-linecap="round"/>
+                  <ellipse cx="182" cy="134" rx="14" ry="7" fill="rgba(20,20,19,0.045)"/>
+                  <path d="M84 196 C80 218, 74 238, 78 264" fill="none" stroke="rgba(20,20,19,0.09)" stroke-width="1.4" stroke-linecap="round"/>
+                  <path d="M360 36 C366 64, 376 86, 370 116 C366 138, 356 164, 344 190" fill="none" stroke="rgba(20,20,19,0.08)" stroke-width="1" stroke-dasharray="2 3"/>
+                  <!-- 远山墨痕 -->
+                  <path d="M36 220 Q56 202 74 214 T112 208" fill="none" stroke="rgba(20,20,19,0.08)" stroke-width="1"/>
+                  <path d="M108 188 Q126 176 144 186" fill="none" stroke="rgba(20,20,19,0.07)" stroke-width="1"/>
+                  <!-- 地理淡注 -->
+                  <text class="map-geo-label" x="248" y="114">长江</text>
+                  <text class="map-geo-label" x="196" y="168">湘水</text>
+                  <text class="map-geo-label" x="52" y="256">漓江</text>
+                  <text class="map-geo-label" x="374" y="64">东海</text>
 
-                  <g class="route-node is-active" data-stop="wuxi" tabindex="0" role="button" aria-label="无锡 1937年10月至11月">
-                    <circle class="node-halo" cx="318" cy="92" r="10"/>
-                    <circle class="node-dot" cx="318" cy="92" r="4.5"/>
-                    <text x="318" y="75" text-anchor="middle">无锡</text>
+                  <!-- 返沪虚线 -->
+                  <path class="route-return" d="M80 226 C182 240, 294 196, 360 112" fill="none" stroke="rgba(20,20,19,0.28)" stroke-width="1.2" stroke-dasharray="4 4"/>
+                  <!-- 朱砂西迁主航线 -->
+                  <path class="route-path" id="migration-path" d="M332 94 L298 84 L214 108 L184 150 L150 170 L80 226" fill="none" stroke="#c92b2f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+                  <!-- 沿线移动的木刻小舟游标 -->
+                  <g class="route-boat" id="route-boat" transform="translate(332,94)" aria-hidden="true">
+                    <path d="M-8 1 L8 1 L5 4.5 L-5 4.5 Z" fill="#141413"/>
+                    <path d="M-3.5 1 Q0 -3.2 3.5 1 Z" fill="#faf9f5" stroke="#141413" stroke-width="1"/>
+                    <circle cx="-6" cy="-0.5" r="1.6" fill="#c92b2f"/>
                   </g>
-                  <g class="route-node" data-stop="zhenjiang" tabindex="0" role="button" aria-label="镇江 1937年11月">
-                    <circle class="node-halo" cx="286" cy="84" r="10"/>
-                    <circle class="node-dot" cx="286" cy="84" r="3.8"/>
-                    <text x="276" y="68" text-anchor="middle">镇江</text>
+
+                  <g class="route-node is-active" data-stop="wuxi" data-progress="0" tabindex="0" role="button" aria-label="无锡 1937年10月至11月">
+                    <circle class="node-halo" cx="332" cy="94" r="14"/>
+                    <circle class="node-dot" cx="332" cy="94" r="4.5"/>
+                    <text x="334" y="76" text-anchor="middle">无锡</text>
                   </g>
-                  <g class="route-node" data-stop="hankou" tabindex="0" role="button" aria-label="汉口 1937年11月至12月">
-                    <circle class="node-halo" cx="208" cy="108" r="10"/>
-                    <circle class="node-dot" cx="208" cy="108" r="3.8"/>
-                    <text x="208" y="92" text-anchor="middle">汉口</text>
+                  <g class="route-node" data-stop="zhenjiang" data-progress="0.12" tabindex="0" role="button" aria-label="镇江 1937年11月">
+                    <circle class="node-halo" cx="298" cy="84" r="14"/>
+                    <circle class="node-dot" cx="298" cy="84" r="3.8"/>
+                    <text x="292" y="66" text-anchor="middle">镇江</text>
                   </g>
-                  <g class="route-node" data-stop="xiangxiang" tabindex="0" role="button" aria-label="长沙与湘乡铜钿湾 1937年12月">
-                    <circle class="node-halo" cx="142" cy="164" r="10"/>
-                    <circle class="node-dot" cx="142" cy="164" r="4.2"/>
-                    <text x="150" y="185" text-anchor="start">湘乡铜钿湾</text>
+                  <g class="route-node" data-stop="hankou" data-progress="0.41" tabindex="0" role="button" aria-label="汉口 1937年11月至12月">
+                    <circle class="node-halo" cx="214" cy="108" r="14"/>
+                    <circle class="node-dot" cx="214" cy="108" r="3.8"/>
+                    <text x="214" y="90" text-anchor="middle">汉口</text>
                   </g>
-                  <g class="route-node" data-stop="guilin" tabindex="0" role="button" aria-label="桂林穿山 1938年2月至6月">
-                    <circle class="node-halo" cx="74" cy="218" r="10"/>
-                    <circle class="node-dot" cx="74" cy="218" r="4.5"/>
-                    <text x="74" y="242" text-anchor="middle">桂林穿山</text>
+                  <g class="route-node" data-stop="changsha" data-progress="0.58" tabindex="0" role="button" aria-label="长沙 1937年12月">
+                    <circle class="node-halo" cx="184" cy="150" r="14"/>
+                    <circle class="node-dot" cx="184" cy="150" r="3.8"/>
+                    <text x="200" y="153" text-anchor="start">长沙</text>
                   </g>
-                  <g class="route-node" data-stop="shanghai" tabindex="0" role="button" aria-label="上海 1938年7月">
-                    <circle class="node-halo" cx="344" cy="106" r="10"/>
-                    <circle class="node-dot node-dot--ink" cx="344" cy="106" r="4.2"/>
-                    <text x="348" y="128" text-anchor="middle">上海</text>
+                  <g class="route-node" data-stop="xiangxiang" data-progress="0.72" tabindex="0" role="button" aria-label="湘乡铜钿湾 1937年12月至1938年1月">
+                    <circle class="node-halo" cx="150" cy="170" r="14"/>
+                    <circle class="node-dot" cx="150" cy="170" r="4.2"/>
+                    <text x="158" y="191" text-anchor="start">湘乡铜钿湾</text>
+                  </g>
+                  <g class="route-node" data-stop="guilin" data-progress="1" tabindex="0" role="button" aria-label="桂林穿山 1938年2月至6月">
+                    <circle class="node-halo" cx="80" cy="226" r="14"/>
+                    <circle class="node-dot" cx="80" cy="226" r="4.5"/>
+                    <text x="80" y="248" text-anchor="middle">桂林穿山</text>
+                  </g>
+                  <g class="route-node" data-stop="shanghai" data-progress="-1" tabindex="0" role="button" aria-label="上海 1938年7月">
+                    <circle class="node-halo" cx="360" cy="112" r="14"/>
+                    <circle class="node-dot node-dot--ink" cx="360" cy="112" r="4.2"/>
+                    <text x="364" y="134" text-anchor="middle">上海</text>
                   </g>
                 </svg>
               </div>
@@ -593,7 +636,7 @@
               </div>
               <blockquote class="pull-quote pull-quote--tight">
                 <p>「时局一时不定，拟将本校暂时解散。」</p>
-                <footer>1938 年 1 月 8 日叶长青教授建言，唐文治力主续办，见 <a href="#src-s11" data-source="src-s11">S11</a></footer>
+                <footer>史料摘录：1938 年 1 月 8 日叶长青教授建言，唐文治力主续办，见 <a href="#src-s11" data-source="src-s11">S11</a></footer>
               </blockquote>
             </aside>
           </div>
@@ -603,7 +646,7 @@
         <article class="panel panel-spread" id="ch10" data-act="卷下" data-label="十 · 沪校与气节" data-year="1939">
           <div class="chapter-grid chapter-grid--archive-left">
             <div class="archive-column archive-column--wide">
-              <figure class="archival-figure" data-lightbox-src="assets/archive-wenzhi-hall-1947.webp" data-lightbox-caption="历史档案影像：1947 年 1 月交通大学同学会敬立「文治堂」奠基典礼留影，前排正坐戴瓜皮帽白发长者为八十二岁的唐文治先生（Wikimedia Commons 公版资源）。">
+              <figure class="archival-figure" data-lightbox-src="assets/archive-wenzhi-hall-1947.webp" data-lightbox-caption="历史档案影像：1947 年 1 月交通大学同学会敬立「文治堂」奠基典礼留影，前排正坐戴瓜皮帽白发长者为年逾八旬的唐文治先生（Wikimedia Commons 公版资源）。">
                 <div class="archival-mount">
                   <img src="assets/archive-wenzhi-hall-1947.webp" alt="1947 年 1 月交通大学文治堂奠基典礼历史照片，唐文治坐于奠基碑前，校友师生环立左右" width="800" height="537" decoding="async">
                 </div>
@@ -613,7 +656,7 @@
                   <span class="caption-zoom">放大细览</span>
                 </figcaption>
               </figure>
-              <p class="archive-note">抗战胜利后，交大校友感念老校长育才之功与战时气节，集资兴建以他命名的「文治堂」礼堂。1947 年 1 月奠基典礼上，八十二岁的唐文治亲临观礼。</p>
+              <p class="archive-note">抗战胜利后，交大校友感念老校长育才之功与战时气节，集资兴建以他命名的「文治堂」礼堂。1947 年 1 月奠基典礼上，年逾八旬的唐文治亲临观礼。</p>
             </div>
             <div class="chapter-main">
               <div class="chapter-head">
@@ -649,8 +692,8 @@
                 </h2>
               </div>
               <div class="chapter-prose">
-                <p>新中国成立后，唐文治出任中国文学院院长。1953 年 7 月，他受聘为上海市文史馆馆员，深得陈毅市长礼重，被称为「上海十老」之一。1954 年 4 月，老人在上海病逝，享年 90 岁。</p>
-                <p>他一生写下六十余种著作，身后汇编为《茹经堂文集》，另有《十三经读本》《国文经纬贯通大义》等书流传。早在 1934 年，交大与无锡国专两校校友为贺他七十寿辰，便在无锡琴山脚下修起一座小院，取他晚号「茹经」题额为「茹经堂」。</p>
+                <p>新中国成立后，唐文治出任中国文学院院长。1953 年 7 月，他受聘为上海市文史馆馆员，深得陈毅市长礼重，被称为「上海十老」之一。1954 年 4 月，老人在上海病逝，享年 90 岁（传统虚岁）。</p>
+                <p>他一生留下数十种著述，身后汇编为《茹经堂文集》，另有《十三经读本》《国文经纬贯通大义》等书流传。早在 1934 年，交大与无锡国专两校校友为贺他七十寿辰，便在无锡琴山脚下修起一座小院，取他晚号「茹经」题额为「茹经堂」。</p>
                 <p>20 世纪 80 年代，无锡市人民政府拨款修葺茹经堂，改作唐文治先生纪念馆。老校长逝世时，交通大学全体师生敬献挽联，铭记他半生教泽。</p>
               </div>
               <blockquote class="pull-quote">
@@ -678,7 +721,7 @@
             <span class="act-rule" aria-hidden="true"></span>
             <p class="act-kicker">尾声 · 西安交通大学</p>
             <h2 class="act-title">思源文治</h2>
-            <p class="act-years font-numeral">1956–今</p>
+            <p class="act-years">1956 年至今</p>
             <p class="act-note">从黄浦江畔到渭水之滨，1956 年交大主体西迁西安。老校长留下的校风、校训与「第一等品行」，至今仍在兴庆校园的梧桐树下回响。</p>
           </div>
         </article>
@@ -714,12 +757,13 @@
               <div class="chapter-head">
                 <span class="chapter-no">尾声 · 十二 · XJTU</span>
                 <h2 class="chapter-heading">
-                  <span class="chapter-year font-numeral">1956–今</span>
+                  <span class="chapter-year font-numeral">1956</span>
+                  <span class="chapter-year-suffix">年至今</span>
                   <span class="chapter-title">渭水文治</span>
                 </h2>
               </div>
               <div class="chapter-prose">
-                <p>唐文治去世两年后，1956 年，交通大学主体响应国家工业与高教布局，从上海徐家汇启程西迁西安，1959 年定名为西安交通大学。老校长当年在南洋公学种下的「求实学、务实业」与重基础、重实践的传统，随六千余名师生扎根在了西北黄土地上。</p>
+                <p>唐文治去世两年后，1956 年，交通大学主体响应国家工业与高教布局，从上海徐家汇启程西迁西安，1959 年定名为西安交通大学。老校长当年在南洋公学种下的「求实学、务实业」与重基础、重实践传统，随六千余名师生扎根在了西北黄土地上。</p>
                 <p>2005 年 4 月，西安交通大学正式恢复启用 1937 年定型的「精勤求学、敦笃励志、果毅力行、忠恕任事」十六字校训，其精神源头正可上溯至唐文治早年手订的「勤、俭、敬、信」四字校训。2018 年落成开放的交大西迁博物馆，也从「溯源」起步，细数老校长开创近代工科的往事。</p>
                 <p>2007 年，西安交通大学在兴庆校区西南角成立「文治书院」，以老校长的名字命名，聚集机械、能动、人居、化工、材料、航天等工科学子 2600 余人。书院将唐文治 1930 年的毕业训词「欲成第一等学问、事业、人才，必先砥砺第一等品行」立为育人理念，在工科日常里续写「工文并重」的书院气韵。</p>
               </div>
@@ -729,6 +773,90 @@
               </blockquote>
               <p class="source-refs">史料：<a href="#src-s16" data-source="src-s16">S16</a>、<a href="#src-s17" data-source="src-s17">S17</a>、<a href="#src-s18" data-source="src-s18">S18</a>、<a href="#src-s19" data-source="src-s19">S19</a></p>
             </div>
+          </div>
+        </article>
+
+        <!-- 互动展厅：展卷问学（8 题知识问答）+ 我的第一等（可保存朱印书签卡） -->
+        <article class="panel panel-quiz" id="quiz" data-act="互动" data-label="展卷问学" data-year="问学">
+          <div class="quiz-grid">
+            <section class="quiz-column" aria-label="唐文治史料知识问答">
+              <div class="quiz-head">
+                <div>
+                  <p class="kicker">互动展厅 · 史料问学</p>
+                  <h2 class="quiz-title">展卷问学</h2>
+                </div>
+                <div class="quiz-progress-meta">
+                  <span class="quiz-step font-numeral" id="quiz-step">1 / 8</span>
+                  <span class="quiz-score" id="quiz-score">已答对 0 题</span>
+                </div>
+              </div>
+              <div class="quiz-dots" id="quiz-dots" aria-hidden="true"></div>
+
+              <div class="quiz-body" id="quiz-body">
+                <p class="quiz-question" id="quiz-question"></p>
+                <div class="quiz-options" id="quiz-options" role="group" aria-label="问答选项"></div>
+                <div class="quiz-feedback" id="quiz-feedback" hidden aria-live="polite">
+                  <p class="quiz-feedback-verdict" id="quiz-feedback-verdict"></p>
+                  <p class="quiz-feedback-note" id="quiz-feedback-note"></p>
+                  <div class="quiz-feedback-actions">
+                    <button type="button" class="quiz-link-btn" id="quiz-review-btn">翻回对应章节核验 ↗</button>
+                    <button type="button" class="quiz-next-btn" id="quiz-next-btn">下一题 →</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="quiz-summary" id="quiz-summary" hidden aria-live="polite">
+                <p class="kicker">问学结卷</p>
+                <p class="quiz-rank" id="quiz-rank"></p>
+                <p class="quiz-summary-text" id="quiz-summary-text"></p>
+                <div class="quiz-summary-actions">
+                  <button type="button" class="rewind-btn" id="quiz-restart-btn">重新作答</button>
+                  <button type="button" class="rewind-btn rewind-btn--ghost" data-jump="sources">查看史料出处</button>
+                </div>
+              </div>
+            </section>
+
+            <aside class="card-studio" aria-label="我的第一等朱印书签工坊">
+              <div class="card-studio-head">
+                <p class="side-label">我的第一等 · 定制朱印书签卡</p>
+                <p class="card-studio-sub">挑一方印字与先生寄语，生成竖版书签（手机端可长按下方书签保存）</p>
+              </div>
+              <div class="card-studio-body">
+                <div class="card-controls">
+                  <div class="control-block">
+                    <span class="control-label">一、选一方朱印</span>
+                    <div class="card-seal-picker" id="card-seal-picker" role="radiogroup" aria-label="选择书签朱印字">
+                      <button type="button" class="mini-seal-btn is-active" data-seal="勤" aria-checked="true" role="radio">勤</button>
+                      <button type="button" class="mini-seal-btn" data-seal="俭" aria-checked="false" role="radio">俭</button>
+                      <button type="button" class="mini-seal-btn" data-seal="敬" aria-checked="false" role="radio">敬</button>
+                      <button type="button" class="mini-seal-btn" data-seal="信" aria-checked="false" role="radio">信</button>
+                      <button type="button" class="mini-seal-btn" data-seal="实" aria-checked="false" role="radio">实</button>
+                      <button type="button" class="mini-seal-btn" data-seal="毅" aria-checked="false" role="radio">毅</button>
+                      <button type="button" class="mini-seal-btn" data-seal="诚" aria-checked="false" role="radio">诚</button>
+                      <button type="button" class="mini-seal-btn" data-seal="笃" aria-checked="false" role="radio">笃</button>
+                    </div>
+                  </div>
+                  <div class="control-block">
+                    <span class="control-label">二、选一句先生寄语</span>
+                    <div class="card-quote-picker" id="card-quote-picker">
+                      <button type="button" class="quote-chip is-active" data-quote="0">第一等品行</button>
+                      <button type="button" class="quote-chip" data-quote="1">求实学·务实业</button>
+                      <button type="button" class="quote-chip" data-quote="2">廉节与骨气</button>
+                      <button type="button" class="quote-chip" data-quote="3">饮水思源</button>
+                    </div>
+                  </div>
+                  <div class="control-block">
+                    <label class="control-label" for="card-note-input">三、自勉短句（可选，限 16 字）</label>
+                    <input class="card-note-input" id="card-note-input" type="text" maxlength="16" placeholder="如：兴庆梧桐下，自勉日新" autocomplete="off">
+                  </div>
+                  <button type="button" class="card-download-btn" id="card-download-btn">保存书签 PNG ↓</button>
+                </div>
+                <div class="card-preview-wrap">
+                  <canvas id="seal-card-canvas" width="720" height="1080" hidden></canvas>
+                  <img id="seal-card-preview" class="card-preview-img" src="" alt="我的第一等竖版朱印书签预览">
+                </div>
+              </div>
+            </aside>
           </div>
         </article>
 
@@ -797,7 +925,7 @@
 
               <div class="colophon-actions">
                 <button type="button" class="rewind-btn" data-jump="cover">← 回到卷首</button>
-                <button type="button" class="rewind-btn rewind-btn--ghost" data-jump="ch12">回看渭水文治</button>
+                <button type="button" class="rewind-btn rewind-btn--ghost" data-jump="quiz">再做一次问学</button>
               </div>
 
               <div class="archive-accordions">
@@ -833,14 +961,28 @@
 
                 <details class="archive-disclosure" id="credits-disclosure">
                   <summary>
-                    <span>图录版权与制作说明</span>
+                    <span>图录、音乐与开源许可说明</span>
                     <span class="disclosure-hint">点击展开查看</span>
                   </summary>
                   <div class="disclosure-body">
                     <ul class="credits-list">
                       <li><strong>历史档案影像（公版领域）：</strong>第 5 章蔡元培像取自美国国会图书馆 Bain News Service 玻璃底片馆藏（<a href="https://commons.wikimedia.org/wiki/File:Cai_Yuanpei-loc-nodate-crop.jpg" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>，Public Domain）；第 10 章 1947 年 1 月交通大学「文治堂」奠基留影取自交通大学历史档案（<a href="https://commons.wikimedia.org/wiki/File:Foundation_Ceremony_of_Wenzhi_Hall,_JTU_1947.jpg" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>，Public Domain）。</li>
                       <li><strong>木刻版画意象图：</strong>卷首及第 2、3、6、9、11、12 章所配 7 幅 1930 年代黑白朱砂木刻风格插图，均依据史料场景通过 AI 艺术创作生成，并非历史原照。</li>
-                      <li><strong>外部纪录片与开源库：</strong>官方纪录片均以外链方式指向央视网（tv.cctv.com）对应节目页，页面本身不托管视频文件；平滑滚动与双向画卷动效基于开源库 <a href="https://github.com/darkroomengineering/lenis" target="_blank" rel="noopener noreferrer">Lenis</a> 与 GSAP ScrollTrigger 构建。</li>
+                      <li><strong>古琴背景配乐（CC BY-SA 3.0）：</strong>《阳关三叠》（据 1867 年《琴学入门》公版古谱），古琴演奏与录音为 Charles R Tsua（Wikimedia Commons 用户 <a href="https://commons.wikimedia.org/wiki/User:CharlieHuang" target="_blank" rel="noopener noreferrer">CharlieHuang</a>，2013 年自录），取自 <a href="https://commons.wikimedia.org/wiki/File:Guqin-Yangguan_Sandie.ogg" target="_blank" rel="noopener noreferrer">File:Guqin-Yangguan Sandie.ogg</a>，遵循 <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.en" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0 Unported</a> 许可协议（本站转为 MP3 本地托管，默认静音、点击「听琴」后才加载）。方印与问答交互微音效由浏览器原生 Web Audio API 合成。</li>
+                      <li><strong>字体、纪录片与开源库：</strong>官方纪录片均以外链方式指向央视网（tv.cctv.com）；思源宋体（Noto Serif SC）与 Cormorant Garamond（SIL OFL 1.1）按本站用字裁剪为 WOFF2 本地托管；平滑滚动与动效基于 <a href="https://github.com/darkroomengineering/lenis" target="_blank" rel="noopener noreferrer">Lenis</a> 与 GSAP ScrollTrigger 本地加载，零第三方运行时外链。</li>
+                    </ul>
+                  </div>
+                </details>
+
+                <details class="archive-disclosure" id="ai-disclosure">
+                  <summary>
+                    <span>AI 辅助创作说明</span>
+                    <span class="disclosure-hint">点击展开查看</span>
+                  </summary>
+                  <div class="disclosure-body">
+                    <ul class="credits-list">
+                      <li><strong>人机分工：</strong>本页由创作者提出主题立意、版式审美与交互取舍，借助多代理 AI 编程环境（DSH 与 Antigravity）协作完成史料检索核验、静态页面开发、木刻插图生成与跨端浏览器实测。</li>
+                      <li><strong>史实把关：</strong>正文、引文与知识问答全部对照 S1–S19 公开校史与学术文献复核；存在史料分歧的年份与藏书数字已在来源表或正文说明。</li>
                     </ul>
                   </div>
                 </details>
@@ -872,6 +1014,7 @@
       <button type="button" class="stop-btn" data-jump="ch10"><span class="stop-dot"></span><span class="stop-label font-numeral">1939</span></button>
       <button type="button" class="stop-btn" data-jump="ch11"><span class="stop-dot"></span><span class="stop-label font-numeral">1954</span></button>
       <button type="button" class="stop-btn" data-jump="ch12"><span class="stop-dot"></span><span class="stop-label">文治</span></button>
+      <button type="button" class="stop-btn" data-jump="quiz"><span class="stop-dot"></span><span class="stop-label">问学</span></button>
       <button type="button" class="stop-btn" data-jump="sources"><span class="stop-dot"></span><span class="stop-label">影像</span></button>
     </div>
   </nav>
@@ -891,9 +1034,9 @@
     </div>
   </dialog>
 
-  <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
+  <script defer src="assets/vendor/lenis.min.js"></script>
+  <script defer src="assets/vendor/gsap.min.js"></script>
+  <script defer src="assets/vendor/ScrollTrigger.min.js"></script>
   <script type="module" src="scroll.js"></script>
 </body>
 </html>
