@@ -1365,6 +1365,94 @@ function scrollToPanel(panelId, drawerApi) {
   });
 }
 
+function jumpToSource(srcId, drawerApi) {
+  if (!srcId) return;
+  const sourcesDisclosure = document.querySelector("#sources-disclosure");
+  if (sourcesDisclosure) sourcesDisclosure.open = true;
+  scrollToPanel("sources", drawerApi);
+
+  window.setTimeout(() => {
+    document.querySelectorAll(".sources-list li.is-highlighted").forEach((li) => {
+      li.classList.remove("is-highlighted");
+    });
+    const item = document.getElementById(srcId);
+    if (item) {
+      item.classList.add("is-highlighted");
+      item.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+  }, 480);
+}
+
+function initStoryReader(drawerApi) {
+  const dialog = document.querySelector("#story-reader");
+  const kickerEl = document.querySelector("#story-reader-kicker");
+  const yearEl = document.querySelector("#story-reader-year");
+  const titleEl = document.querySelector("#story-reader-title-text");
+  const bodyEl = document.querySelector("#story-reader-body");
+  const closeBtn = document.querySelector("#story-reader-close");
+  if (!dialog || !bodyEl || !closeBtn) return { close: () => {} };
+
+  function closeReader() {
+    if (dialog.open) dialog.close();
+  }
+
+  function openReader(disclosure) {
+    const sourceBody = disclosure.querySelector(".story-body");
+    if (!sourceBody) return;
+    const panel = disclosure.closest(".panel");
+    const chapterNo = panel ? panel.querySelector(".chapter-no")?.textContent?.trim() || "" : "";
+    const year = panel ? panel.querySelector(".chapter-year")?.textContent?.trim() || "" : "";
+    const yearSuffix = panel ? panel.querySelector(".chapter-year-suffix")?.textContent?.trim() || "" : "";
+    const chapterTitle = panel ? panel.querySelector(".chapter-title")?.textContent?.trim() || "" : "";
+    const summaryLabel = disclosure.querySelector("summary span")?.textContent?.trim() || "史料详述";
+
+    if (kickerEl) kickerEl.textContent = chapterNo || "史料详述";
+    if (yearEl) yearEl.textContent = year + yearSuffix;
+    if (titleEl) titleEl.textContent = chapterTitle || summaryLabel;
+
+    bodyEl.replaceChildren();
+    sourceBody.childNodes.forEach((node) => bodyEl.appendChild(node.cloneNode(true)));
+    bodyEl.scrollTop = 0;
+
+    if (activeController && activeController.lenis) {
+      activeController.lenis.stop();
+    }
+    dialog.showModal();
+  }
+
+  document.querySelectorAll(".story-disclosure summary").forEach((summary) => {
+    summary.addEventListener("click", (event) => {
+      // 桌面横向固定屏高下改用宣纸弹层阅读，避免史料被压进窄框
+      if (!document.documentElement.classList.contains("has-horizontal")) return;
+      const disclosure = summary.closest(".story-disclosure");
+      if (!disclosure) return;
+      event.preventDefault();
+      openReader(disclosure);
+    });
+  });
+
+  bodyEl.addEventListener("click", (event) => {
+    const link = event.target.closest("a[data-source]");
+    if (!link) return;
+    event.preventDefault();
+    const srcId = link.dataset.source;
+    closeReader();
+    jumpToSource(srcId, drawerApi);
+  });
+
+  closeBtn.addEventListener("click", closeReader);
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) closeReader();
+  });
+  dialog.addEventListener("close", () => {
+    if (activeController && activeController.lenis) {
+      activeController.lenis.start();
+    }
+  });
+
+  return { close: closeReader };
+}
+
 function initJumpControls(drawerApi) {
   document.querySelectorAll("[data-jump]").forEach((el) => {
     el.addEventListener("click", (event) => {
@@ -1375,24 +1463,10 @@ function initJumpControls(drawerApi) {
     });
   });
 
-  const sourcesDisclosure = document.querySelector("#sources-disclosure");
   document.querySelectorAll("[data-source]").forEach((link) => {
     link.addEventListener("click", (event) => {
       event.preventDefault();
-      const srcId = link.dataset.source;
-      if (sourcesDisclosure) sourcesDisclosure.open = true;
-      scrollToPanel("sources", drawerApi);
-
-      window.setTimeout(() => {
-        document.querySelectorAll(".sources-list li.is-highlighted").forEach((li) => {
-          li.classList.remove("is-highlighted");
-        });
-        const item = document.getElementById(srcId);
-        if (item) {
-          item.classList.add("is-highlighted");
-          item.scrollIntoView({ block: "nearest", behavior: "smooth" });
-        }
-      }, 480);
+      jumpToSource(link.dataset.source, drawerApi);
     });
   });
 }
@@ -1443,7 +1517,11 @@ function enableHorizontalEngine(migrationApi) {
         { clipPath: "inset(0 0 0 18%)", opacity: 0.35 },
         { clipPath: "inset(0 0 0 0%)", opacity: 1, duration: 0.85, clearProps: "clipPath,opacity" },
         0.18
-      );
+      )
+      .from(".scroll-guide", { opacity: 0, y: 8, duration: 0.6, clearProps: "opacity,y" }, 0.78);
+
+    const scrollGuide = document.querySelector("#scroll-guide");
+    if (scrollGuide) scrollGuide.classList.toggle("is-hidden", window.scrollY > 28);
 
     // 主横向平移驱动
     const horizontalTween = gsap.to(track, {
@@ -1463,6 +1541,7 @@ function enableHorizontalEngine(migrationApi) {
 
           updateTopProgress(self.progress);
           updateChronicleRail(computeAlignedChronicleRatio(scrollX, dist));
+          if (scrollGuide) scrollGuide.classList.toggle("is-hidden", scrollX > 28);
 
           const probeX = scrollX + stage.clientWidth * 0.48;
           let active = panels[0];
@@ -2044,6 +2123,7 @@ if (stage && track) {
   initXjtuTabs(soundApi);
   const drawerApi = initTocDrawer();
   initLightbox();
+  const storyReaderApi = initStoryReader(drawerApi);
   initQuiz(soundApi, cardApi, passportApi, drawerApi);
   initJumpControls(drawerApi);
 
@@ -2067,6 +2147,7 @@ if (stage && track) {
     if (targetMode === mode) return;
 
     if (activeController) {
+      storyReaderApi.close();
       activeController.destroy();
       activeController = null;
     }
