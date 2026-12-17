@@ -1374,12 +1374,12 @@ a {
   transform: translateY(-2px);
 }
 
-.act-pill--xjtu {
+.act-pill.is-active {
   background: var(--accent-soft);
-  border-color: rgba(201, 43, 47, 0.16);
+  border-color: rgba(201, 43, 47, 0.24);
 }
 
-.act-pill--xjtu:hover {
+.act-pill.is-active:hover {
   background: rgba(201, 43, 47, 0.11);
   border-color: rgba(201, 43, 47, 0.42);
 }
