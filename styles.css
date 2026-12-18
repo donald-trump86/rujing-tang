@@ -1318,6 +1318,7 @@ a {
 .cover-meta {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   padding-top: 0.15rem;
 }
 
@@ -1368,18 +1369,14 @@ a {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.14rem;
-  padding: 0.62rem 0.72rem 0.58rem;
+  gap: 0.16rem;
+  padding: 0.56rem 0.65rem 0.54rem;
+  line-height: 1.35;
   text-align: left;
   background: var(--pill-bg);
   border: 1px solid var(--pill-border);
   border-top: 2px solid var(--pill-accent);
   transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), transform 180ms var(--ease-out);
-}
-
-.act-pill > span {
-  position: relative;
-  z-index: 1;
 }
 
 .act-pill:hover {
@@ -1425,40 +1422,51 @@ a {
   --pill-border-hover: rgba(201, 43, 47, 0.44);
 }
 
-.act-pill-motif {
+.act-pill-seal {
   position: absolute;
-  right: 0.22rem;
-  bottom: 0.12rem;
-  width: 40px;
-  height: 40px;
+  top: 0.42rem;
+  right: 0.45rem;
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.92rem;
+  line-height: 1;
   color: var(--pill-accent);
-  opacity: 0.18;
+  background: rgba(250, 249, 245, 0.72);
+  border: 1px solid var(--pill-border-hover);
   pointer-events: none;
-  transition: opacity 200ms var(--ease-out), transform 220ms var(--ease-out);
+  transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), color 180ms var(--ease-out);
 }
 
-.act-pill:hover .act-pill-motif {
-  opacity: 0.34;
-  transform: scale(1.06);
+.act-pill:hover .act-pill-seal {
+  background: var(--pill-accent);
+  border-color: var(--pill-accent);
+  color: var(--paper);
 }
 
 .act-pill-no {
   font-family: var(--font-ui);
   font-size: 0.69rem;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.06em;
   color: var(--pill-accent);
   font-weight: 500;
+  padding-right: 1.7rem;
+  white-space: nowrap;
 }
 
 .act-pill-name {
   font-size: 0.96rem;
   font-weight: 500;
   letter-spacing: 0.08em;
+  white-space: nowrap;
 }
 
 .act-pill-span {
   font-size: 0.84rem;
   color: var(--ink-3);
+  white-space: nowrap;
 }
 
 .cover-cue {
@@ -3216,14 +3224,34 @@ a {
 
   .cover-acts {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: clamp(0.85rem, 2.2vh, 1.45rem);
+    padding-top: clamp(0.65rem, 1.5vh, 0.95rem);
+    gap: 0.52rem;
+  }
+
+  .cover-title {
+    font-size: clamp(2.85rem, min(6.2vw, 7.2vh), 4.4rem);
+  }
+
+  .cover-cue {
+    margin-top: clamp(0.75rem, 2vh, 1.25rem);
   }
 
   html.has-horizontal .panel-cover {
-    padding-bottom: clamp(3rem, 6.2vh, 4.1rem);
+    justify-content: flex-start;
+    padding-top: clamp(0.85rem, 2vh, 1.8rem);
+    padding-bottom: clamp(0.6rem, 1.4vh, 1.15rem);
+    gap: clamp(0.45rem, 1.4vh, 1rem);
+  }
+
+  html.has-horizontal .panel-cover .cover-grid {
+    margin-top: auto;
+    margin-bottom: auto;
+    min-height: 0;
   }
 
   .cover-art img {
-    max-height: clamp(310px, 56vh, 510px);
+    max-height: clamp(240px, 50vh, 490px);
     width: auto;
   }
 
@@ -3510,34 +3538,36 @@ a {
   }
 
   .cover-title {
-    font-size: 3.55rem;
+    font-size: clamp(2.75rem, 6.4vh, 3.45rem);
   }
 
   .cover-subtitle {
-    font-size: 1.38rem;
+    font-size: 1.36rem;
   }
 
   .cover-lead {
-    margin-top: 0.7rem;
+    margin-top: 0.65rem;
     font-size: 0.87rem;
-    line-height: 1.66;
+    line-height: 1.64;
   }
 
   .cover-acts {
-    margin-top: 0.95rem;
-    padding-top: 0.7rem;
+    margin-top: 0.85rem;
+    padding-top: 0.65rem;
   }
 
   .cover-cue {
-    margin-top: 0.85rem;
+    margin-top: 0.75rem;
   }
 
   html.has-horizontal .panel-cover {
-    padding-bottom: 3rem;
+    padding-top: 0.65rem;
+    padding-bottom: 0.5rem;
+    gap: 0.35rem;
   }
 
   .cover-art img {
-    max-height: 51vh;
+    max-height: clamp(220px, 46vh, 380px);
   }
 
   .spread-figure img {
@@ -3692,8 +3722,8 @@ a {
 
   .act-pill {
     flex-direction: row;
-    align-items: baseline;
-    gap: 0.65rem;
+    align-items: center;
+    gap: 0.55rem;
     padding: 0.54rem 0.72rem;
     border-top-width: 1px;
     border-left: 2.5px solid var(--pill-accent);
@@ -3704,19 +3734,16 @@ a {
     border-left-color: var(--pill-accent);
   }
 
-  .act-pill-motif {
-    width: 28px;
-    height: 28px;
-    right: 0.3rem;
-    top: 50%;
-    bottom: auto;
-    transform: translateY(-50%);
-    opacity: 0.13;
+  .act-pill-seal {
+    position: static;
+    width: 20px;
+    height: 20px;
+    font-size: 0.84rem;
+    flex-shrink: 0;
   }
 
-  .act-pill:hover .act-pill-motif {
-    opacity: 0.24;
-    transform: translateY(-50%);
+  .act-pill-no {
+    padding-right: 0;
   }
 
   .act-pill-span {
@@ -3737,20 +3764,18 @@ a {
   }
 }
 
-/* 桌面端卷首滚轮引导：仅在有精确指针的横向模式出现，滚动即隐 */
+/* 桌面端卷首滚轮引导：置于卷首 flex 正常文档流底部，避免与正文或图注重合 */
 @media (min-width: 960px) and (hover: hover) and (pointer: fine) {
   html.has-horizontal .scroll-guide {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: clamp(0.85rem, 2.2vh, 1.55rem);
+    position: relative;
+    flex-shrink: 0;
     width: fit-content;
     margin: 0 auto;
     z-index: 4;
     display: inline-flex;
     align-items: center;
     gap: 0.55rem;
-    padding: 0.36rem 0.72rem;
+    padding: 0.24rem 0.72rem;
     border: 0;
     background: transparent;
     color: var(--ink-3);
@@ -3816,7 +3841,7 @@ a {
   .art-woodblock img,
   .archival-mount img,
   .act-pill,
-  .act-pill-motif,
+  .act-pill-seal,
   .seal-btn,
   .stop-dot,
   .doc-card,

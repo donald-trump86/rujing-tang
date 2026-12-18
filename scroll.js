@@ -1518,7 +1518,7 @@ function enableHorizontalEngine(migrationApi) {
         { clipPath: "inset(0 0 0 0%)", opacity: 1, duration: 0.85, clearProps: "clipPath,opacity" },
         0.18
       )
-      .from(".scroll-guide", { opacity: 0, y: 8, duration: 0.6, clearProps: "opacity,y" }, 0.78);
+      .from(".scroll-guide", { opacity: 0, y: 8, duration: 0.6, clearProps: "opacity,transform" }, 0.78);
 
     const scrollGuide = document.querySelector("#scroll-guide");
     if (scrollGuide) scrollGuide.classList.toggle("is-hidden", window.scrollY > 28);
