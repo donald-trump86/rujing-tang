@@ -13,7 +13,6 @@ const readoutTitle = document.querySelector("#readout-title");
 const panels = Array.from(document.querySelectorAll(".panel[id]"));
 const stopButtons = Array.from(document.querySelectorAll(".stop-btn[data-jump]"));
 const tocButtons = Array.from(document.querySelectorAll(".toc-item[data-jump]"));
-const actPillButtons = Array.from(document.querySelectorAll(".act-pill[data-act-theme]"));
 
 const ACT_TO_STOP = { "act-1": "ch1", "act-2": "ch3", "act-3": "ch7", "act-4": "ch12" };
 
@@ -1286,20 +1285,6 @@ function updateActiveUI(panelId) {
 
   tocButtons.forEach((btn) => {
     btn.classList.toggle("is-active", btn.dataset.jump === stopId);
-  });
-
-  const activeAct =
-    panel && panel.dataset.theme && panel.dataset.theme !== "cover"
-      ? panel.dataset.theme
-      : "act1";
-  actPillButtons.forEach((btn) => {
-    const active = btn.dataset.actTheme === activeAct;
-    btn.classList.toggle("is-active", active);
-    if (active) {
-      btn.setAttribute("aria-current", "true");
-    } else {
-      btn.removeAttribute("aria-current");
-    }
   });
 }
 
